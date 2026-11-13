@@ -1,0 +1,55 @@
+# --- Data (large, reproducible via `make collect build`) ---
+data/raw/**
+data/interim/**
+data/processed/**
+data/external/**
+!data/**/.gitkeep
+!data/README.md
+
+# --- Models: keep only the deployed artefact + its metadata ---
+models/*
+!models/.gitkeep
+!models/MODEL_CARD.md
+!models/rain_model.joblib
+!models/model_metadata.json
+
+# --- Reports: figures/tables are regenerated; keep folders ---
+reports/figures/*
+reports/tables/*
+!reports/**/.gitkeep
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# --- Environments ---
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# --- Safety net: large/binary artefacts anywhere in the repo ---
+*.parquet
+*.zip
+*.h5
+*.pkl
+*.csv
+!docs/data_sources.csv

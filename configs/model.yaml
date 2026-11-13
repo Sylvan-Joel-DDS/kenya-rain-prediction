@@ -1,0 +1,33 @@
+seed: 42
+
+split:                            # time-ordered; never shuffled
+  train_years: [2016, 2022]
+  validation_years: [2023, 2023]
+  test_years: [2024, 2025]
+
+features:
+  precip_lags: 7                  # precip_lag_1 .. precip_lag_7
+  rolling_windows: [3, 7]         # humidity / temperature rolling means, rainy-day counts
+
+selection:
+  metric: pr_auc                  # chosen on the validation year only
+  threshold_metric: f1            # decision threshold also chosen on validation only
+
+models:
+  logistic_regression:
+    grid:
+      C: [0.01, 0.1, 1.0, 10.0]
+  random_forest:
+    grid:
+      n_estimators: [300]
+      max_depth: [6, 12, null]
+      min_samples_leaf: [5, 20]
+  gradient_boosting:              # LightGBM if installed, else sklearn HistGradientBoosting
+    grid:
+      learning_rate: [0.03, 0.1]
+      max_depth: [3, 5]
+      n_estimators: [200, 400]
+
+artifacts:
+  model_path: models/rain_model.joblib
+  metadata_path: models/model_metadata.json

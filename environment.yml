@@ -1,0 +1,9 @@
+name: kenya-rain
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - -r requirements.txt   # use requirements-lock.txt instead to reproduce the reported results exactly
+      - -e .

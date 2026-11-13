@@ -1,0 +1,28 @@
+# Approximate city centres. Confirm with the Open-Meteo Geocoding API in week 1
+# (`kenya-rain geocode`) and update here if they differ.
+cities:
+  nairobi:
+    name: Nairobi
+    setting: Central highlands; two rainy seasons
+    latitude: -1.2921
+    longitude: 36.8219
+  eldoret:
+    name: Eldoret
+    setting: Western highlands; wetter, with rain in most months
+    latitude: 0.5143
+    longitude: 35.2698
+  kisumu:
+    name: Kisumu
+    setting: Lake Victoria basin; strong lake influence on rainfall
+    latitude: -0.0917
+    longitude: 34.7680
+  mombasa:
+    name: Mombasa
+    setting: Indian Ocean coast; humid, with a coastal rain pattern
+    latitude: -4.0435
+    longitude: 39.6682
+  nakuru:
+    name: Nakuru
+    setting: Rift Valley floor; drier and more variable
+    latitude: -0.3031
+    longitude: 36.0800

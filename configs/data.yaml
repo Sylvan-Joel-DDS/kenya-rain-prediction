@@ -1,0 +1,40 @@
+api:
+  archive_url: https://archive-api.open-meteo.com/v1/archive
+  forecast_url: https://api.open-meteo.com/v1/forecast
+  geocoding_url: https://geocoding-api.open-meteo.com/v1/search
+  timezone: Africa/Nairobi        # local days; EAT = UTC+3, no daylight saving
+  reanalysis_model: era5          # pinned: one product for all years (default "best match" can switch
+                                  # to a 9 km model from 2017). ERA5 = 0.25 deg grid, ~25-30 km
+  extra_params: {}                # e.g. {wind_speed_unit: ms}; confirm names in the docs
+  sleep_seconds: 1.0              # pause between requests (free tier is rate limited)
+  max_retries: 5
+  backoff_seconds: 5.0
+  timeout_seconds: 60
+
+period:
+  start_year: 2016
+  end_year: 2025
+  buffer_days: 7                  # extra days before 1 Jan so the first lag features are complete
+
+# API parameter -> internal column name
+hourly_variables:
+  precipitation: precip_mm
+  temperature_2m: temp_c
+  relative_humidity_2m: humidity_pct
+  pressure_msl: pressure_hpa
+  wind_speed_10m: wind_speed
+  cloud_cover: cloud_pct
+
+quality:
+  min_hours_per_day: 24           # days with fewer hourly rows are dropped, not interpolated
+  ranges:                         # physically plausible bounds used by the validator
+    precip_mm: [0, 200]           # per hour
+    temp_c: [-10, 50]
+    humidity_pct: [0, 100]
+    pressure_hpa: [850, 1100]
+    wind_speed: [0, 200]
+    cloud_pct: [0, 100]
+
+target:
+  rain_threshold_mm: 1.0          # rainy day = daily total >= threshold
+  sensitivity_thresholds_mm: [0.5, 1.0, 5.0]
