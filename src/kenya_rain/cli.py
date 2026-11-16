@@ -7,14 +7,15 @@ import json
 import logging
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
 
 from kenya_rain import config as C
 from kenya_rain import fingerprint as fp
+from kenya_rain import share, verify
 from kenya_rain.data import clean, collect, validate
-from kenya_rain.evaluation.splits import time_split
 from kenya_rain.features.build import TARGET, add_features, feature_columns
 from kenya_rain.io import read_table, write_table
 from kenya_rain.models import predict, train
@@ -132,6 +133,34 @@ def cmd_geocode(args, cfg) -> None:
               f"geocoder=({hit.get('latitude')}, {hit.get('longitude')})")
 
 
+def cmd_check(args, cfg) -> None:
+    """Environment and/or raw-data checks; exit code 1 if any problem is found."""
+    env = verify.environment_report(C.PROJECT_ROOT / "requirements-lock.txt") \
+        if args.what in ("env", "all") else None
+    data = verify.data_report(cfg, C.RAW_DIR, cities=args.cities) \
+        if args.what in ("data", "all") else None
+    print(verify.format_report(env, data))
+    if (env and env["problems"]) or (data and data["problems"]):
+        raise SystemExit(1)
+
+
+def cmd_pack(args, cfg) -> None:
+    out = Path(args.out) if args.out else C.DATA_DIR / f"kenya_rain_raw_data_{datetime.now():%Y-%m-%d}.zip"
+    info = share.pack_raw(C.RAW_DIR, out)
+    print(f"Wrote {out}  ({info['files']} files, {info['zip_bytes'] / 1e6:.1f} MB)")
+    print(f"Data fingerprint: {info['fingerprint']}  <- put this next to the Drive link in the README")
+
+
+def cmd_unpack(args, cfg) -> None:
+    info = share.unpack_raw(Path(args.zip), C.RAW_DIR, force=args.force)
+    print(f"Extracted {info['extracted']} files, kept {info['skipped_existing']} existing -> {C.RAW_DIR}")
+    if info["matches_pack"] is True:
+        print(f"Fingerprint {info['fingerprint']} matches the pack. Now run: kenya-rain check data")
+    elif info["matches_pack"] is False:
+        print(f"Fingerprint {info['fingerprint']} differs from the pack ({info['expected_fingerprint']}). "
+              "You may have extra or older files; re-run with --force or check `kenya-rain check data`.")
+
+
 def cmd_all(args, cfg) -> None:
     """collect -> build -> train -> report. Steps whose inputs are unchanged are skipped.
 
@@ -193,6 +222,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--cities", nargs="*")
     p.add_argument("--force", action="store_true", help="force build and train")
     p.set_defaults(func=cmd_all)
+    p = sub.add_parser("check", help="verify environment and raw data (compare output across the team)")
+    p.add_argument("what", nargs="?", choices=["env", "data", "all"], default="all")
+    p.add_argument("--cities", nargs="*")
+    p.set_defaults(func=cmd_check)
+    p = sub.add_parser("pack", help="zip the raw JSON for sharing (e.g. Google Drive)")
+    p.add_argument("--out", help="output .zip path (default: data/kenya_rain_raw_data_<date>.zip)")
+    p.set_defaults(func=cmd_pack)
+    p = sub.add_parser("unpack", help="extract a shared raw-data zip into data/raw/open_meteo/")
+    p.add_argument("zip", help="path to the downloaded .zip")
+    p.add_argument("--force", action="store_true", help="overwrite existing files")
+    p.set_defaults(func=cmd_unpack)
     sub.add_parser("lock", help="write requirements-lock.txt from this environment").set_defaults(func=cmd_lock)
     sub.add_parser("demo", help="offline end-to-end run on synthetic data").set_defaults(func=cmd_demo)
 

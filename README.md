@@ -32,6 +32,28 @@ the 2024-2025 test years, with calibration error Z.]*
   Change Service information. Free tier is non-commercial. See [`ATTRIBUTION.md`](ATTRIBUTION.md);
   column meanings are in [`docs/data_dictionary.md`](docs/data_dictionary.md).
 
+### Getting the raw data (team copy)
+
+Raw data is not stored in Git. The team shares one verified copy through Google Drive so that
+everyone works from identical files and nobody has to repeat the 50 downloads.
+
+| | |
+|---|---|
+| **Download** | [kenya_rain_raw_data.zip on Google Drive](https://drive.google.com/[paste-your-share-link]) *(access: invited team members)* |
+| **Contents** | 50 JSON files (5 cities × 2016-2025), ERA5 via Open-Meteo, downloaded on *[date]* |
+| **Data fingerprint** | `[paste the 12-character value printed by kenya-rain pack]` |
+
+```bash
+# 1. download the zip from the link above (e.g. to your Downloads folder)
+# 2. from the repo folder, with the environment active:
+kenya-rain unpack ~/Downloads/kenya_rain_raw_data_<date>.zip   # extracts into data/raw/open_meteo/
+kenya-rain check data      # expect: files 50 of 50, same data fingerprint as above
+kenya-rain build           # raw JSON -> daily tables -> features
+```
+
+Prefer to download it yourself? `kenya-rain collect` fetches the same data from Open-Meteo. The
+fingerprints should match. Data credit: Open-Meteo.com (CC BY 4.0), see [`ATTRIBUTION.md`](ATTRIBUTION.md).
+
 ## Methodology & Tools
 
 **Workflow:** API collection → Cleaning & quality checks → Hourly-to-daily aggregation → Feature
@@ -77,7 +99,9 @@ not a replacement for KMD. See [`docs/limitations_and_ethics.md`](docs/limitatio
 
 1. Clone the repository: `git clone https://github.com/Sylvan-Joel-DDS/kenya-rain-prediction.git`
 2. Run `pip install -r requirements.txt` and `pip install -e .`
-   (or `conda env create -f environment.yml`; for exact results use `requirements-lock.txt`).
+   (or `conda env create -f environment.yml`). Once the maintainers have committed
+   `requirements-lock.txt` (created with `kenya-rain lock`), use `pip install -r requirements-lock.txt`
+   instead to reproduce the reported results exactly.
 3. Run `make all` (collect → build → train → report), then open the notebooks in `notebooks/`
    in order, starting with `01_data_collection_check.ipynb`.
 
@@ -85,15 +109,19 @@ More commands:
 
 ```bash
 make demo      # whole pipeline offline on synthetic data (no network)
+kenya-rain check   # compare environment + raw-data fingerprints with your team
+kenya-rain pack    # zip data/raw for sharing; kenya-rain unpack <zip> to load it
 make app       # Streamlit app
 make test      # unit tests
-make lock      # record exact package versions after the final run
+make lock      # record exact package versions after the final run (or: kenya-rain lock)
 ```
 
 `build` and `train` skip themselves when their inputs and settings are unchanged (add `--force` to
 override). Raw downloads are cached and never re-fetched unless you run `kenya-rain collect --force`.
 MVP first: `kenya-rain collect --cities nairobi --start-year 2016 --end-year 2020`, then
 `kenya-rain build --cities nairobi`. Plan: [`docs/project_plan.md`](docs/project_plan.md).
+
+**Contributing:** every card gets a pull request that a teammate reviews and approves before merging. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Project Structure
 
@@ -108,12 +136,14 @@ kenya-rain-prediction/
 ├── CITATION.cff                 how to cite this project                     [committed]
 ├── requirements.txt             loose runtime deps (also used by Streamlit Cloud)
 ├── requirements-dev.txt         + Jupyter, pytest, ruff, pre-commit
-├── requirements-lock.txt        exact versions the results came from (`make lock`)
+├── requirements-lock.txt        exact versions the results came from        [auto: run `kenya-rain lock`, then commit]
 ├── environment.yml              conda environment wrapping requirements.txt
 ├── pyproject.toml               package metadata, pytest and ruff settings
 ├── Makefile                     one-word commands: all, collect, build, train, ...
 ├── .gitignore  .env.example  .pre-commit-config.yaml
 ├── .github/workflows/ci.yml     lint + tests on every push
+├── .github/pull_request_template.md   checklist shown on every pull request
+├── CONTRIBUTING.md              branch names, review rota, Definition of Done  [committed]
 │
 ├── configs/                     every parameter lives here                   [committed]
 │   ├── cities.yaml              the five cities and coordinates
@@ -142,6 +172,8 @@ kenya-rain-prediction/
 │   ├── seasons.py               long rains / short rains / dry calendar
 │   ├── live.py                  last-days readings for the app
 │   ├── synthetic.py             offline fake data for tests and `make demo`
+│   ├── verify.py                `kenya-rain check`: environment and raw-data fingerprints
+│   ├── share.py                 `kenya-rain pack|unpack`: share raw data via a zip
 │   ├── make_lock.py             writes requirements-lock.txt
 │   ├── cli.py                   `kenya-rain collect|build|train|report|all|lock|demo`
 │   ├── data/                    collect.py  clean.py  validate.py

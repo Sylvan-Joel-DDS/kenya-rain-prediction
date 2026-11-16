@@ -19,8 +19,13 @@ def object_fingerprint(obj: Any) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def raw_fingerprint(raw_dir: Path, cities: list[str] | None = None) -> str:
-    """Hash of the raw JSON inventory: relative path + size for each file, plus the manifest."""
+def raw_fingerprint(
+    raw_dir: Path, cities: list[str] | None = None, include_manifest: bool = True
+) -> str:
+    """Hash of the raw JSON inventory: relative path + size for each file, plus the manifest.
+
+    Pass ``include_manifest=False`` to compare data across machines (manifests differ by machine).
+    """
     entries: list[tuple[str, int]] = []
     if raw_dir.exists():
         for path in sorted(raw_dir.rglob("*.json")):
@@ -29,7 +34,11 @@ def raw_fingerprint(raw_dir: Path, cities: list[str] | None = None) -> str:
                 continue
             entries.append((str(rel), path.stat().st_size))
     manifest = raw_dir / "manifest.jsonl"
-    manifest_hash = hashlib.sha256(manifest.read_bytes()).hexdigest() if manifest.exists() else ""
+    manifest_hash = (
+        hashlib.sha256(manifest.read_bytes()).hexdigest()
+        if include_manifest and manifest.exists()
+        else ""
+    )
     return object_fingerprint({"files": entries, "manifest": manifest_hash})
 
 

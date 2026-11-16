@@ -17,3 +17,9 @@ requirement in `../ATTRIBUTION.md`. Column meanings are in `../docs/data_diction
 and the settings that affect the tables. `make build` skips when it still matches and the
 outputs exist; change a config or add raw files and it rebuilds. `make train` does the same
 using `models/.train_fingerprint.json`. Delete the file or pass `--force` to rebuild.
+
+**Sharing the raw data.** After `kenya-rain check data` passes (50 of 50 files), one person runs
+`kenya-rain pack`, uploads the zip to the team's Google Drive folder and puts the link and the
+printed data fingerprint in the main README. Everyone else downloads it and runs
+`kenya-rain unpack <zip>`, which puts every file in `raw/open_meteo/<city>/`. Existing files are
+kept unless you pass `--force`. Never commit the zip: `*.zip` and `data/` are git-ignored.
