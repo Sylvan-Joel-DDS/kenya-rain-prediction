@@ -16,7 +16,6 @@ from kenya_rain import config as C
 from kenya_rain import fingerprint as fp
 from kenya_rain import share, verify
 from kenya_rain.data import clean, collect, validate
-from kenya_rain.evaluation.splits import time_split
 from kenya_rain.features.build import TARGET, add_features, feature_columns
 from kenya_rain.io import read_table, write_table
 from kenya_rain.models import predict, train

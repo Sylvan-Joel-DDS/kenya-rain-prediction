@@ -21,14 +21,14 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from kenya_rain.evaluation.calibration import expected_calibration_error
 from kenya_rain.evaluation.metrics import (
     best_threshold,
-    brier_skill_score,
     breakdown,
+    brier_skill_score,
     evaluate,
     probability_metrics,
 )
 from kenya_rain.evaluation.splits import time_split
 from kenya_rain.features.build import TARGET, feature_columns
-from kenya_rain.models.baselines import Climatology, all_baselines
+from kenya_rain.models.baselines import all_baselines
 
 log = logging.getLogger(__name__)
 

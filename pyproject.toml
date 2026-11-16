@@ -37,3 +37,4 @@ src = ["src", "tests", "app"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "W"]
+ignore = ["E501"]

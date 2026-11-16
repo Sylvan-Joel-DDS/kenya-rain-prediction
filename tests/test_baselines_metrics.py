@@ -2,7 +2,12 @@ import numpy as np
 
 from helpers import small_daily
 from kenya_rain.evaluation.calibration import calibration_table, expected_calibration_error
-from kenya_rain.evaluation.metrics import best_threshold, brier_skill_score, evaluate, threshold_metrics
+from kenya_rain.evaluation.metrics import (
+    best_threshold,
+    brier_skill_score,
+    evaluate,
+    threshold_metrics,
+)
 from kenya_rain.features.build import TARGET, add_features
 from kenya_rain.models.baselines import AlwaysDry, Climatology, Persistence
 
