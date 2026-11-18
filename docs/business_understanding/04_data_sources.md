@@ -23,7 +23,7 @@
 | Variables | Precipitation (mm), temperature at 2 m (°C), relative humidity (%), sea-level pressure (hPa), wind speed at 10 m (km/h), cloud cover (%) |
 | Time | Local time, `Africa/Nairobi` (UTC+3) |
 | Data fingerprint | `58f76b85d0c5` |
-| Downloaded on | **[DOWNLOAD DATE: see 4.5]** |
+| Downloaded on | <your real date> |
 
 ## 1.3 Grid cells actually used
 
@@ -61,7 +61,7 @@ rows = [json.loads(l) for l in open("data/raw/open_meteo/manifest.jsonl")]
 print(min(r["downloaded_at_utc"] for r in rows), "to", max(r["downloaded_at_utc"] for r in rows))
 PY
 ```
-Replace the placeholder in 4.2 with that date. The same files are shared with the team on Google Drive (see the README).
+The same files are shared with the team on Google Drive (see the README).
 
 ## 1.6 Attribution
 
