@@ -1,7 +1,3 @@
-# Data quality observations
-
-Run on 18 November 2026 by Clement. A local script (not committed to the repo) read the 50 raw files with the project's own functions `flatten_response` and `aggregate_daily` (`src/kenya_rain/data/clean.py`) and printed the SCORECARD, EXPECTED VERSUS ACTUAL DAYS, OUTLIERS and NOTES tables below.
-
 
 ## Scorecard
 
