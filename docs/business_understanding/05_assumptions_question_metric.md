@@ -5,6 +5,7 @@
 ### 1.9. Assumptions and constraints
 - **Timeline:** The whole capstone project run 4 weeks. **Team:** capstone group 4 members.
 - **Data:** free, non-commercial Open-Meteo data (CC BY 4.0, call limits apply).
+- **Reanalysis, not stations:** the data is ERA5 (`models=era5`) on a 0.25 degree grid (about 25-30 km), so values describe regional cells and not the city points.
 
 ### 1.10. Business question → metric → notebook
 | Business question | Metric | Notebook |
