@@ -173,6 +173,7 @@ kenya-rain-prediction/
 │   ├── live.py                  last-days readings for the app
 │   ├── synthetic.py             offline fake data for tests and `make demo`
 │   ├── verify.py                `kenya-rain check`: environment and raw-data fingerprints
+│   ├── notebook_trace.py        per-cell 'Pipeline interactions' panel with source (docs/notebook_tracing.md)
 │   ├── share.py                 `kenya-rain pack|unpack`: share raw data via a zip
 │   ├── make_lock.py             writes requirements-lock.txt
 │   ├── cli.py                   `kenya-rain collect|build|train|report|all|lock|demo`
