@@ -16,6 +16,7 @@ from kenya_rain import config as C
 from kenya_rain import fingerprint as fp
 from kenya_rain import share, verify
 from kenya_rain.data import clean, collect, validate
+from kenya_rain.evaluation.splits import time_split
 from kenya_rain.features.build import TARGET, add_features, feature_columns
 from kenya_rain.io import read_table, write_table
 from kenya_rain.models import predict, train
@@ -90,6 +91,9 @@ def cmd_train(args, cfg) -> None:
 
 
 def cmd_report(args, cfg) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")  # headless: write PNGs only, no windows
     table = read_table(C.PROCESSED_DIR / "features.parquet")
     daily = read_table(C.PROCESSED_DIR / "daily.parquet")
     mcfg = cfg["model"]["features"]
@@ -152,13 +156,19 @@ def cmd_pack(args, cfg) -> None:
 
 
 def cmd_unpack(args, cfg) -> None:
-    info = share.unpack_raw(Path(args.zip), C.RAW_DIR, force=args.force)
-    print(f"Extracted {info['extracted']} files, kept {info['skipped_existing']} existing -> {C.RAW_DIR}")
-    if info["matches_pack"] is True:
-        print(f"Fingerprint {info['fingerprint']} matches the pack. Now run: kenya-rain check data")
-    elif info["matches_pack"] is False:
-        print(f"Fingerprint {info['fingerprint']} differs from the pack ({info['expected_fingerprint']}). "
-              "You may have extra or older files; re-run with --force or check `kenya-rain check data`.")
+    total_new = total_kept = 0
+    info: dict = {}
+    for source in args.sources:
+        info = share.unpack_raw(Path(source), C.RAW_DIR, force=args.force)
+        total_new += info["extracted"]
+        total_kept += info["skipped_existing"]
+        print(f"{source}: extracted {info['extracted']}, kept {info['skipped_existing']} existing")
+    print(f"Raw data is in {C.RAW_DIR} ({total_new} new, {total_kept} already there)")
+    print(f"Data fingerprint: {info['fingerprint']}")
+    if info["matches_pack"] is False:
+        print(f"It differs from the pack's fingerprint ({info['expected_fingerprint']}); "
+              "you may have extra or older files. Run `kenya-rain check data`.")
+    print("Next: kenya-rain check data")
 
 
 def cmd_all(args, cfg) -> None:
@@ -229,8 +239,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("pack", help="zip the raw JSON for sharing (e.g. Google Drive)")
     p.add_argument("--out", help="output .zip path (default: data/kenya_rain_raw_data_<date>.zip)")
     p.set_defaults(func=cmd_pack)
-    p = sub.add_parser("unpack", help="extract a shared raw-data zip into data/raw/open_meteo/")
-    p.add_argument("zip", help="path to the downloaded .zip")
+    p = sub.add_parser("unpack", help="load shared raw data (zip(s) or an unzipped folder) into data/raw/")
+    p.add_argument("sources", nargs="+", help="downloaded .zip file(s) or an unzipped folder")
     p.add_argument("--force", action="store_true", help="overwrite existing files")
     p.set_defaults(func=cmd_unpack)
     sub.add_parser("lock", help="write requirements-lock.txt from this environment").set_defaults(func=cmd_lock)
