@@ -4,7 +4,8 @@ Design rules (from the proposal):
 * one request per city and year (5 cities x 10 years = about 50 requests);
 * every response is saved *unchanged* as JSON;
 * a manifest records the request parameters, URL, checksum and download time;
-* existing files are skipped, so an interrupted run can simply be restarted.
+* existing files are skipped, so an interrupted run can simply be restarted (files are written
+  atomically, so a stopped run never leaves a half-written file behind).
 """
 
 from __future__ import annotations
@@ -125,7 +126,9 @@ def collect_all(
                                           data_cfg["api"])
         out.parent.mkdir(parents=True, exist_ok=True)
         text = json.dumps(payload)
-        out.write_text(text, encoding="utf-8")
+        part = out.with_name(out.name + ".part")   # write then rename: an interrupted run never
+        part.write_text(text, encoding="utf-8")    # leaves a half-written file that looks cached
+        part.replace(out)
         _append_manifest(raw_dir, out, spec, params, url, status, text)
         time.sleep(data_cfg["api"]["sleep_seconds"])
     return paths

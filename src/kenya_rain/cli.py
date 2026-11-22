@@ -30,6 +30,20 @@ def cmd_collect(args, cfg) -> None:
     log.info("Raw files available: %d", len(paths))
 
 
+def cmd_data(args, cfg) -> None:
+    """Get the project data (snapshot and/or Open-Meteo), then check it. Safe to re-run."""
+    from kenya_rain.data import access
+
+    out = access.get_data(cfg, C.RAW_DIR, source=args.source, cities=args.cities)
+    for action in out["actions"]:
+        print(f"- {action}")
+    print(verify.format_report(None, out["report"]))
+    if out["report"]["problems"]:
+        raise SystemExit(1)
+    if args.build:
+        cmd_build(argparse.Namespace(cities=args.cities, force=False), cfg)
+
+
 def _build_from_hourly(hourly: pd.DataFrame, cfg, interim: Path, processed: Path) -> pd.DataFrame:
     report = validate.quality_report(hourly, cfg["data"]["quality"]["ranges"])
     for line in validate.report_problems(report):
@@ -151,17 +165,14 @@ def cmd_pack(args, cfg) -> None:
     out = Path(args.out) if args.out else C.DATA_DIR / f"kenya_rain_raw_data_{datetime.now():%Y-%m-%d}.zip"
     info = share.pack_raw(C.RAW_DIR, out)
     print(f"Wrote {out}  ({info['files']} files, {info['zip_bytes'] / 1e6:.1f} MB)")
-    print(f"Data fingerprint: {info['fingerprint']}  <- put this next to the Drive link in the README")
+    print("Share it as a GitHub Release asset (direct link) or on Drive and put the link in the README.")
+    print("Nobody needs it: `kenya-rain data` rebuilds the same dataset from Open-Meteo.")
 
 
 def cmd_unpack(args, cfg) -> None:
     info = share.unpack_raw(Path(args.zip), C.RAW_DIR, force=args.force)
     print(f"Extracted {info['extracted']} files, kept {info['skipped_existing']} existing -> {C.RAW_DIR}")
-    if info["matches_pack"] is True:
-        print(f"Fingerprint {info['fingerprint']} matches the pack. Now run: kenya-rain check data")
-    elif info["matches_pack"] is False:
-        print(f"Fingerprint {info['fingerprint']} differs from the pack ({info['expected_fingerprint']}). "
-              "You may have extra or older files; re-run with --force or check `kenya-rain check data`.")
+    print("Now run: kenya-rain check data   (passing that check is what counts)")
 
 
 def cmd_all(args, cfg) -> None:
@@ -225,7 +236,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--cities", nargs="*")
     p.add_argument("--force", action="store_true", help="force build and train")
     p.set_defaults(func=cmd_all)
-    p = sub.add_parser("check", help="verify environment and raw data (compare output across the team)")
+    p = sub.add_parser("data", help="get the project data (snapshot and/or Open-Meteo) and check it")
+    p.add_argument("--from", dest="source", help="snapshot to start from: .zip, folder or direct URL (optional)")
+    p.add_argument("--cities", nargs="*", help="subset of city keys, e.g. nairobi")
+    p.add_argument("--build", action="store_true", help="also run `build` afterwards")
+    p.set_defaults(func=cmd_data)
+    p = sub.add_parser("check", help="verify the environment and the raw data (pass/fail)")
     p.add_argument("what", nargs="?", choices=["env", "data", "all"], default="all")
     p.add_argument("--cities", nargs="*")
     p.set_defaults(func=cmd_check)
@@ -233,7 +249,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", help="output .zip path (default: data/kenya_rain_raw_data_<date>.zip)")
     p.set_defaults(func=cmd_pack)
     p = sub.add_parser("unpack", help="extract a shared raw-data zip into data/raw/open_meteo/")
-    p.add_argument("zip", help="path to the downloaded .zip")
+    p.add_argument("zip", help="path to the downloaded .zip (or a folder of city JSON files)")
     p.add_argument("--force", action="store_true", help="overwrite existing files")
     p.set_defaults(func=cmd_unpack)
     sub.add_parser("lock", help="write requirements-lock.txt from this environment").set_defaults(func=cmd_lock)

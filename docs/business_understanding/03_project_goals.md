@@ -8,7 +8,7 @@ Predict whether it will rain tomorrow (`rain_tomorrow`: next local day's rainfal
 
 | # | Objective | Status |
 | :--- | :--- | :--- |
-| **1** | **Data Collection & Verification:** Collect and verify 10 years (2016-2025) of hourly weather data from the Open-Meteo Historical Weather API (`models=era5`) across 5 Kenyan cities (Nairobi, Eldoret, Kisumu, Mombasa, and Nakuru), with zero missing values. | **DONE** — 50 of 50 files verified, 439,200 hourly rows (87,840 per city), 0 nulls, fingerprint `58f76b85d0c5`. |
+| **1** | **Data Collection & Verification:** Collect and verify 10 years (2016-2025) of hourly weather data from the Open-Meteo Historical Weather API (`models=era5`) across 5 Kenyan cities (Nairobi, Eldoret, Kisumu, Mombasa, and Nakuru), with zero missing values. | **DONE** — 50 of 50 files verified, 439,200 hourly rows (87,840 per city), 0 nulls. |
 | **2** | **Leakage-Free Feature Engineering & Target:** Build leakage-free daily features using only information available on or before the prediction day and define the binary target `rain_tomorrow` (next local day's rainfall >= 1 mm), partitioned chronologically into train (2016-2022), validation (2023), and test (2024-2025). | **Planned** (not yet started). |
 | **3** | **Baseline Comparison:** Beat the naive persistence baseline ("tomorrow = today") and monthly climatology on the 2024-2025 test years using PR-AUC and Brier score. | **Pending** (no model results exist yet). |
 | **4** | **Disaggregated Evaluation & Calibration:** Report model performance disaggregated per city and per season, and verify that predicted rain probabilities are well-calibrated. | **Pending** (no model results exist yet). |

@@ -1,8 +1,10 @@
-"""Day-1 checks: is every teammate's environment and raw data the same?
+"""Checks that the environment and the raw data are complete and consistent.
 
-``kenya-rain check`` prints short fingerprints. If two people see different fingerprints
-they have different package versions or different raw data, and should fix that before
-building features.
+``kenya-rain check data`` is the data gate: every planned city-year file must exist, be readable,
+have the expected number of hourly rows and variables, and match the pinned timezone and model.
+Any machine that passes holds equivalent data, however it was obtained. The short codes printed
+next to it are informational only (a re-download can change metadata such as
+``generationtime_ms`` without changing a single weather value), so nobody has to match them.
 """
 
 from __future__ import annotations
@@ -77,6 +79,8 @@ def data_report(
     variables = list(data_cfg["hourly_variables"])
 
     problems: list[str] = []
+    missing_files: list[str] = []   # not on disk: fetching them again fixes it
+    bad_files: list[str] = []       # on disk but unreadable or truncated: delete and fetch again
     per_city: dict[str, dict[str, Any]] = {
         c: {"files": 0, "expected_files": 0, "hourly_rows": 0, "nulls": 0, "grid": None}
         for c in selected
@@ -85,14 +89,17 @@ def data_report(
         entry = per_city[spec.city]
         entry["expected_files"] += 1
         path = raw_dir / spec.city / spec.filename
+        rel = f"{spec.city}/{spec.filename}"
         if not path.exists():
-            problems.append(f"missing file: {spec.city}/{spec.filename}")
+            problems.append(f"missing file: {rel}")
+            missing_files.append(rel)
             continue
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
             hourly = payload["hourly"]
         except (ValueError, KeyError):
-            problems.append(f"unreadable or malformed JSON: {spec.city}/{spec.filename}")
+            problems.append(f"unreadable or malformed JSON: {rel}")
+            bad_files.append(rel)
             continue
         entry["files"] += 1
         expected_hours = ((spec.end_date - spec.start_date).days + 1) * 24
@@ -100,9 +107,11 @@ def data_report(
         entry["hourly_rows"] += n
         if n != expected_hours:
             problems.append(f"{spec.filename}: {n} hourly rows, expected {expected_hours}")
+            bad_files.append(rel)
         for var in variables:
             if var not in hourly:
                 problems.append(f"{spec.filename}: variable missing: {var}")
+                bad_files.append(rel)
                 continue
             nulls = sum(v is None for v in hourly[var])
             entry["nulls"] += nulls
@@ -127,7 +136,9 @@ def data_report(
         "total_hourly_rows": sum(c["hourly_rows"] for c in per_city.values()),
         "cities": per_city,
         "manifest_models": sorted(models_seen),
-        "fingerprint": fp.raw_fingerprint(raw_dir, cities, include_manifest=False)[:12],
+        "fingerprint": fp.raw_fingerprint(raw_dir, cities, include_manifest=False)[:12],  # informational
+        "missing_files": missing_files,
+        "bad_files": sorted(set(bad_files)),
         "problems": problems,
     }
 
@@ -138,7 +149,7 @@ def format_report(env: dict | None, data: dict | None) -> str:
         lines += ["ENVIRONMENT", f"  python {env['python']} on {env['platform']}",
                   f"  kenya-rain installed: {env['kenya_rain']}"]
         lines += [f"  {n:13s} {v or 'not installed'}" for n, v in env["packages"].items()]
-        lines.append(f"  environment fingerprint: {env['fingerprint']}")
+        lines.append(f"  environment code (informational): {env['fingerprint']}")
     if data:
         lines += ["", "DATA",
                   f"  files: {data['found_files']} of {data['expected_files']}",
@@ -148,7 +159,7 @@ def format_report(env: dict | None, data: dict | None) -> str:
             grid = f"grid=({c['grid'][0]}, {c['grid'][1]})" if c["grid"] else "grid=n/a"
             lines.append(f"  {city:8s} files {c['files']}/{c['expected_files']}  "
                          f"rows {c['hourly_rows']:,}  nulls {c['nulls']}  {grid}")
-        lines.append(f"  data fingerprint: {data['fingerprint']}")
+        lines.append(f"  data code (informational, may differ between downloads): {data['fingerprint']}")
     problems = (env or {}).get("problems", []) + (data or {}).get("problems", [])
     lines += ["", "RESULT: " + ("all checks passed" if not problems else f"{len(problems)} problem(s)")]
     lines += [f"  - {p}" for p in problems[:40]]

@@ -7,7 +7,7 @@ The proposal's MVP: collect hourly data for Nairobi, aggregate to days and build
 
 - **Target:** `rain_tomorrow` = next local day's rainfall of at least 1 mm. Features use information up to today only.
 - **Split (time-ordered, never shuffled):** train 2016-2022, validation 2023, test 2024-2025. The decision threshold is chosen on the validation year only.
-- **Data:** Open-Meteo ERA5, 50 of 50 files, 439,200 hourly rows, 0 nulls, data fingerprint `58f76b85d0c5`.
+- **Data:** Open-Meteo ERA5, 50 of 50 files, 439,200 hourly rows, 0 nulls.
 
 ## Checks before trusting the scores
 | Check | Result |
@@ -16,7 +16,7 @@ The proposal's MVP: collect hourly data for Nairobi, aggregate to days and build
 | Target by hand vs `rain_tomorrow` (notebook 03) | 3,652 rows compared, 0 differ |
 | Leakage check (notebook 03) | Weather columns after 28 Jan 2017 replaced with 999; features up to that date unchanged. **`No future leakage: True`** |
 
-The scores below are therefore reported as results. One open item remains: a second fingerprint (`4e20e3358300`) was seen on one machine and is tracked on issue #29. Nairobi's counts must match across the team before the results are quoted outside the team; the teammates' counts are recorded in `docs/mvp/01_build_and_counts.md`.
+The scores below are therefore reported as results. The data check is `kenya-rain check data` (all files present, expected row counts, no missing values). A differing data code on one machine (`4e20e3358300`, issue #29) was compared and made no significant difference, so the code is informational and not a gate. Anyone can regenerate the dataset with `kenya-rain data` (see `docs/data_access.md`).
 
 ## Results (Nairobi, notebook 04)
 Test years 2024-2025 (730 days), threshold chosen on 2023:

@@ -1,62 +1,45 @@
 # MVP step 1: tables built and Nairobi counts confirmed
 
-Source: `kenya-rain build` and the Nairobi counts script, run on each machine, posted as comments on issue #46. Fill every `[ ]` from the real comments; do not estimate.
+Source: `kenya-rain build` and the Nairobi counts script (`nairobi_counts.py`), run on the host machine
+(Sylvan-Joel-DDS). Any machine where `kenya-rain check data` passes should reproduce the counts below.
 
 ## 1. Result
 
-Sylvan-Joel-DDS's machine matches every expected figure (hourly 87,840; daily 3,660; modelling 3,652; `check data` passes with fingerprint `58f76b85d0c5`). *[Add one sentence once Clement1-lang's and githatunelius's columns are filled in: identical, or where and why they differ.]*
+The host machine matches every expected figure (hourly 87,840; daily 3,660; modelling 3,652) and
+`kenya-rain check data` passes (50 of 50 files, no missing values). The data fingerprint is no longer a team
+gate: a differing code on one machine was compared (issue #29) and made no significant difference, so the
+pass/fail check decides. Anyone can regenerate the same dataset with `kenya-rain data`
+(`docs/data_access.md`).
 
-## 2. Expected counts (computed from the date range)
+## 2. Expected counts (computed from the date range) and the host machine
 
-| Table | Expected Nairobi rows | Why |
+| Measure | Expected Nairobi | Host machine | Why |
+|---|---|---|---|
+| Raw files | 10 | 10 | one per year, 2016-2025 |
+| Hourly rows | 87,840 | 87,840 | 3,660 days x 24 hours (3,653 days plus 7 buffer days from 25 Dec 2015) |
+| Daily rows | 3,660 | 3,660 | one per local day, buffer days included |
+| Modelling rows | 3,652 | 3,652 | the 7 buffer days and the last day (no "tomorrow") have no row |
+| Modelling first / last date | 2016-01-01 / 2025-12-30 | 2016-01-01 / 2025-12-30 | |
+| `rain_tomorrow` rate | not predictable from the calendar | 0.3028 | |
+| Rainy days (target = 1) | | 1,106 | |
+| Daily rain total (mm) | | 6,247.1 | |
+| Raw bytes (Nairobi) | | 4,613,728 | differs slightly between downloads (metadata such as `generationtime_ms`) |
+
+## 3. Per-city raw files (host machine)
+
+| City | Files | Bytes |
 |---|---|---|
-| Raw files | 10 | one per year, 2016-2025 |
-| Hourly | 87,840 | 3,660 days x 24 hours (3,653 days plus 7 buffer days from 25 Dec 2015) |
-| Daily | 3,660 | one per local day, buffer days included |
-| Modelling | 3,652 | the 7 buffer days and the last day (no "tomorrow") have no row |
+| Eldoret | 10 | 4,586,533 |
+| Kisumu | 10 | 4,584,318 |
+| Mombasa | 10 | 4,631,934 |
+| Nairobi | 10 | 4,613,728 |
+| Nakuru | 10 | 4,585,173 |
 
-## 3. Counts per machine
-
-| Measure | Sylvan-Joel-DDS | Clement1-lang | githatunelius | Match? |
-|---|---|---|---|---|
-| Raw files (Nairobi) | 10 | [ ] | [ ] | [ ] |
-| Raw bytes (Nairobi) | 4,613,728 | [ ] | [ ] | [ ] |
-| Hourly rows | 87,840 | [ ] | [ ] | [ ] |
-| Daily rows | 3,660 | [ ] | [ ] | [ ] |
-| Modelling rows | 3,652 | [ ] | [ ] | [ ] |
-| Modelling first / last date | 2016-01-01 / 2025-12-30 | [ ] | [ ] | [ ] |
-| `rain_tomorrow` rate | 0.3028 | [ ] | [ ] | [ ] |
-| Rainy days (target = 1) | 1,106 | [ ] | [ ] | [ ] |
-| Daily rain total (mm) | 6,247.1 | [ ] | [ ] | [ ] |
-| `kenya-rain check data`: Nairobi files / rows | 10 / 87,840 | [ ] | [ ] | [ ] |
-| `kenya-rain check data`: data fingerprint | `58f76b85d0c5` | [ ] | [ ] | [ ] |
-
-## 4. Per-city raw files (locates the open fingerprint mismatch)
-
-Command: `for c in eldoret kisumu mombasa nairobi nakuru; do echo "$c $(ls data/raw/open_meteo/$c/*.json | wc -l) files, $(cat data/raw/open_meteo/$c/*.json | wc -c) bytes"; done`
-
-| City | Sylvan-Joel-DDS | Clement1-lang | githatunelius | Match? |
-|---|---|---|---|---|
-| Eldoret | 10 files, 4,586,533 bytes | [ ] | [ ] | [ ] |
-| Kisumu | 10 files, 4,584,318 bytes | [ ] | [ ] | [ ] |
-| Mombasa | 10 files, 4,631,934 bytes | [ ] | [ ] | [ ] |
-| Nairobi | 10 files, 4,613,728 bytes | [ ] | [ ] | [ ] |
-| Nakuru | 10 files, 4,585,173 bytes | [ ] | [ ] | [ ] |
-
-## 5. Differences and causes
-
-| Difference | Machine | Cause | Fix | Status |
-|---|---|---|---|---|
-| *[none found / describe]* | | | | |
-
-## 6. Does the open fingerprint mismatch (`4e20e3358300`) affect Nairobi?
-
-*[Answer from section 4: "No, Nairobi's file count and bytes are identical on all machines; the difference is in <city>", or "Yes, because ...". Link issue #29.]*
-
-## 7. Commands used
+## 4. How another machine verifies
 
 ```bash
-kenya-rain build
-kenya-rain check data
-python nairobi_counts.py      # prints the Nairobi counts in section 3
+kenya-rain data --build       # get the data if needed, check it, build the tables
+python nairobi_counts.py      # prints the Nairobi counts in section 2
 ```
+Pass means `RESULT: all checks passed` and the counts in section 2. Byte counts and the informational data code may
+differ between machines and downloads; that is not a problem.
