@@ -90,6 +90,9 @@ def cmd_train(args, cfg) -> None:
 
 
 def cmd_report(args, cfg) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")  # headless: write PNGs only
     table = read_table(C.PROCESSED_DIR / "features.parquet")
     daily = read_table(C.PROCESSED_DIR / "daily.parquet")
     mcfg = cfg["model"]["features"]

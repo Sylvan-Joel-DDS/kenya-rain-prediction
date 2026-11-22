@@ -4,16 +4,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import matplotlib
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.metrics import roc_curve
 
-matplotlib.use("Agg", force=False)
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-from sklearn.metrics import roc_curve  # noqa: E402
-
-from kenya_rain.evaluation.calibration import calibration_table  # noqa: E402
-from kenya_rain.seasons import add_season  # noqa: E402
+from kenya_rain.evaluation.calibration import calibration_table
+from kenya_rain.seasons import add_season
 
 ATTRIBUTION = "Weather data: Open-Meteo.com (CC BY 4.0); ERA5 reanalysis"
 
