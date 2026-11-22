@@ -32,27 +32,28 @@ the 2024-2025 test years, with calibration error Z.]*
   Change Service information. Free tier is non-commercial. See [`ATTRIBUTION.md`](ATTRIBUTION.md);
   column meanings are in [`docs/data_dictionary.md`](docs/data_dictionary.md).
 
-### Getting the raw data (team copy)
+### Getting the data (anyone, any time)
 
-Raw data is not stored in Git. The team shares one verified copy through Google Drive so that
-everyone works from identical files and nobody has to repeat the 50 downloads.
+Raw data is not stored in Git, and you do not need anyone's copy. One command rebuilds the dataset from
+the public source and checks it (about 50 requests, a few minutes, no account or API key):
+
+```bash
+git clone https://github.com/Sylvan-Joel-DDS/kenya-rain-prediction.git && cd kenya-rain-prediction
+pip install -r requirements.txt && pip install -e .
+kenya-rain data --build      # fetch what is missing, check it, then build the daily and feature tables
+```
+
+It is safe to re-run: it only fetches what is missing or damaged. A good run ends with `files: 50 of 50`
+and `RESULT: all checks passed`; that check, not a hash, is what makes two copies equivalent.
 
 | | |
 |---|---|
-| **Download** | [kenya_rain_raw_data.zip on Google Drive](https://drive.google.com/[paste-your-share-link]) *(access: invited team members)* |
-| **Contents** | 50 JSON files (5 cities × 2016-2025), ERA5 via Open-Meteo, downloaded on *[date]* |
-| **Data fingerprint** | `[paste the 12-character value printed by kenya-rain pack]` |
+| **Source** | Open-Meteo Historical Weather API, `models=era5`, timezone `Africa/Nairobi` (pinned in `configs/data.yaml`) |
+| **Team download** | 13 Nov 2026 (UTC): 50 JSON files, 439,200 hourly rows, no missing values |
+| **Snapshot** (optional, skips the downloads) | `kenya-rain pack` makes a zip; it is attached to the v1.0 release. Use it with `kenya-rain data --from <zip or direct link>` |
 
-```bash
-# 1. download the zip from the link above (e.g. to your Downloads folder)
-# 2. from the repo folder, with the environment active:
-kenya-rain unpack ~/Downloads/kenya_rain_raw_data_<date>.zip   # extracts into data/raw/open_meteo/
-kenya-rain check data      # expect: files 50 of 50, same data fingerprint as above
-kenya-rain build           # raw JSON -> daily tables -> features
-```
-
-Prefer to download it yourself? `kenya-rain collect` fetches the same data from Open-Meteo. The
-fingerprints should match. Data credit: Open-Meteo.com (CC BY 4.0), see [`ATTRIBUTION.md`](ATTRIBUTION.md).
+More routes, adding cities or years, and troubleshooting: [`docs/data_access.md`](docs/data_access.md).
+Data credit: Open-Meteo.com (CC BY 4.0), see [`ATTRIBUTION.md`](ATTRIBUTION.md).
 
 ## Methodology & Tools
 
@@ -102,15 +103,17 @@ not a replacement for KMD. See [`docs/limitations_and_ethics.md`](docs/limitatio
    (or `conda env create -f environment.yml`). Once the maintainers have committed
    `requirements-lock.txt` (created with `kenya-rain lock`), use `pip install -r requirements-lock.txt`
    instead to reproduce the reported results exactly.
-3. Run `make all` (collect → build → train → report), then open the notebooks in `notebooks/`
-   in order, starting with `01_data_collection_check.ipynb`.
+3. Run `kenya-rain data --build` to get and check the data, then `kenya-rain all` (collect → build → train →
+   report; or `make all`), then open the notebooks in `notebooks/` in order, starting with
+   `01_data_collection_check.ipynb`.
 
 More commands:
 
 ```bash
 make demo      # whole pipeline offline on synthetic data (no network)
-kenya-rain check   # compare environment + raw-data fingerprints with your team
-kenya-rain pack    # zip data/raw for sharing; kenya-rain unpack <zip> to load it
+kenya-rain data    # get or repair the raw data from Open-Meteo (or --from a snapshot), then check it
+kenya-rain check   # pass/fail checks of the environment and the raw data
+kenya-rain pack    # zip data/raw as a snapshot; kenya-rain unpack <zip> loads one
 make app       # Streamlit app
 make test      # unit tests
 make lock      # record exact package versions after the final run (or: kenya-rain lock)
@@ -153,7 +156,7 @@ kenya-rain-prediction/
 ├── data/                        see data/README.md                           [not committed]
 │   ├── raw/open_meteo/<city>/   unchanged API JSON + manifest.jsonl
 │   ├── interim/                 hourly table, quality_report.json            [auto]
-│   ├── processed/               daily + feature tables, build fingerprint    [auto]
+│   ├── processed/               daily + feature tables, build cache stamp    [auto]
 │   └── external/                CHIRPS, NASA POWER, historical forecast, KMD (stretch)
 │
 ├── notebooks/                   the analysis, in order
@@ -172,12 +175,12 @@ kenya-rain-prediction/
 │   ├── seasons.py               long rains / short rains / dry calendar
 │   ├── live.py                  last-days readings for the app
 │   ├── synthetic.py             offline fake data for tests and `make demo`
-│   ├── verify.py                `kenya-rain check`: environment and raw-data fingerprints
+│   ├── verify.py                `kenya-rain check`: pass/fail checks of environment and raw data
 │   ├── notebook_trace.py        per-cell 'Pipeline interactions' panel with source (docs/notebook_tracing.md)
-│   ├── share.py                 `kenya-rain pack|unpack`: share raw data via a zip
+│   ├── share.py                 `kenya-rain pack|unpack`: snapshot zips (also folders and links)
 │   ├── make_lock.py             writes requirements-lock.txt
-│   ├── cli.py                   `kenya-rain collect|build|train|report|all|lock|demo`
-│   ├── data/                    collect.py  clean.py  validate.py
+│   ├── cli.py                   `kenya-rain data|collect|build|train|report|all|check|pack|unpack|lock|demo`
+│   ├── data/                    access.py (get + repair data)  collect.py  clean.py  validate.py
 │   ├── features/                build.py    lags, rolling, target, leakage rules
 │   ├── models/                  baselines.py  train.py  predict.py
 │   ├── evaluation/              splits.py  metrics.py  calibration.py

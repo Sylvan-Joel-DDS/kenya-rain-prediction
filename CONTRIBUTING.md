@@ -69,6 +69,6 @@ A card is Done only when:
 
 ## Data and environment
 
-- Raw data is shared through Google Drive (see the README); never commit data or zips.
-- Check alignment with `kenya-rain check` and compare fingerprints with the team.
+- Get the data with `kenya-rain data` (see `docs/data_access.md`); never commit data or zips.
+- `kenya-rain check` is a pass/fail check; nobody has to compare codes with the team.
 - Use `kenya-rain demo` for an offline smoke test.

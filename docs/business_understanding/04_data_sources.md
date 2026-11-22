@@ -22,7 +22,6 @@
 | Missing values | 0 in every city |
 | Variables | Precipitation (mm), temperature at 2 m (°C), relative humidity (%), sea-level pressure (hPa), wind speed at 10 m (km/h), cloud cover (%) |
 | Time | Local time, `Africa/Nairobi` (UTC+3) |
-| Data fingerprint | `58f76b85d0c5` |
 | Downloaded on | <your real date> |
 
 ## 1.3 Grid cells actually used
@@ -41,7 +40,7 @@ The API snaps each request to a grid cell and returns the cell's centre.
 
 The data is fit for the business question as framed (a next-day rain probability for a region around each city), with the limits below.
 
-- **Complete and consistent.** All 50 files are present with the expected number of hourly rows and no missing values. Every file comes from one pinned source, ERA5, so no change of data product can occur between 2016 and 2025. The fixed fingerprint (`58f76b85d0c5`) shows that all team members work from identical files.
+- **Complete and consistent.** All 50 files are present with the expected number of hourly rows and no missing values. Every file comes from one pinned source, ERA5, so no change of data product can occur between 2016 and 2025. Anyone can regenerate the same data with `kenya-rain data` (see `docs/data_access.md`).
 - **Relevant.** The six variables are the signals the proposal names as likely precursors of rain (humidity, pressure change, cloud, temperature, wind and recent rainfall), at a resolution (hourly, aggregated to local days) that matches a next-day question.
 - **Regional, not city-level.** ERA5 cells are about 25-30 km wide, so each prediction describes the **region around** a city, not the city point. The Mombasa cell centre lies about 19 km inland of the configured point. Open-Meteo may prefer a land cell where the nearest cell is sea (to be confirmed in its documentation), and a coastal rain pattern shaped by the Indian Ocean may therefore be only partly captured. The Kisumu cell centre is near the Lake Victoria shore, so that cell probably mixes land and lake (to be confirmed on a map). Results for these two cities should be read with extra caution.
 - **Reanalysis, not observations.** ERA5 blends observations with a weather model, and no station data was compared. It tends to produce drizzle too often, so the 1 mm rain threshold is tested against 0.5 and 5 mm.
@@ -52,7 +51,7 @@ Net assessment: the dataset is fit for building and honestly testing a regional 
 
 ## 1.5 Reproducibility
 
-Run `kenya-rain check data` and confirm `files: 50 of 50`, `RESULT: all checks passed` and `data fingerprint: 58f76b85d0c5`. The download date comes from the download log:
+Run `kenya-rain check data` and confirm `files: 50 of 50` and `RESULT: all checks passed`. The download date comes from the download log:
 
 ```bash
 python - <<'PY'

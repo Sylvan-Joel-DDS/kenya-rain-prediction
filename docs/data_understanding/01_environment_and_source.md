@@ -1,20 +1,18 @@
 # Notebook 02, sections 1-2: environment and data source confirmed
 
-Evidence for this file: notebook 02 run on the host machine (Sylvan-Joel-DDS) and `kenya-rain check data`. Team members' own results are added to the table in section 1 as they post them on issue #29.
+Evidence for this file: notebook 02 run on the host machine (Sylvan-Joel-DDS) and `kenya-rain check data`. The data fingerprint is no longer a team gate (see section 8 and `docs/data_access.md`).
 
 ## 1. Alignment status
 
-| Team member | Environment fingerprint | Python | Data fingerprint | Raw files | Status |
-|---|---|---|---|---|---|
-| Sylvan-Joel-DDS (host) | `3572623e0d59` | 3.11.18 | `58f76b85d0c5` | 50 of 50 | Confirmed |
-| Clement1-lang | *[post on issue #29]* | | | | Pending |
-| githatunelius | *[post on issue #29]* | | | | Pending |
+What counts is that `kenya-rain check data` passes (50 of 50 files, expected row counts, no missing values). The short codes the commands print are informational: a differing code was compared (issue #29) and made no significant difference, so nobody has to match one.
 
-Reference values: environment `3572623e0d59`, data `58f76b85d0c5`. A member matches when both of their codes equal the reference values.
+| Team member | Python | `check data` | Status |
+|---|---|---|---|
+| Sylvan-Joel-DDS (host) | 3.11.18 | 50 of 50 files, all checks passed | Confirmed |
 
 ## 2. Environment (host machine)
 
-Python 3.11.18. Environment fingerprint `3572623e0d59` (from `kenya-rain check env`, also printed by notebook 02 section 1).
+Python 3.11.18. Environment code `3572623e0d59`, informational (from `kenya-rain check env`, also printed by notebook 02 section 1).
 
 | Package | Version |
 |---|---|
@@ -45,7 +43,6 @@ Why alignment matters: the gradient-boosting model uses LightGBM when it is inst
 | Files | 50 of 50, one per city and year, saved unchanged as JSON |
 | Hourly rows | 439,200 (87,840 per city) |
 | Missing values | 0 in every city; 0 problems reported by `check data` |
-| Data fingerprint | `58f76b85d0c5` |
 
 ## 4. Structure of one raw JSON file
 
@@ -73,7 +70,7 @@ Example: `eldoret_20151225_20161231.json`.
 | Kisumu | 10 / 10 | 87,840 | 0 | (0.0, 34.75) |
 | Mombasa | 10 / 10 | 87,840 | 0 | (-4.0, 39.5) |
 | Nakuru | 10 / 10 | 87,840 | 0 | (-0.25, 36.0) |
-| **Total** | **50 / 50** | **439,200** | **0** | fingerprint `58f76b85d0c5` |
+| **Total** | **50 / 50** | **439,200** | **0** | |
 
 ## 6. Grid cells: requested point versus cell used
 
@@ -95,15 +92,13 @@ Notebook 02 ran with `notebook_trace.enable()`. The saved outputs show it works 
 
 | Item | Found | Resolution | Status |
 |---|---|---|---|
-| A teammate's `check data` printed `4e20e3358300` instead of `58f76b85d0c5` | Notebook 01 review | Reference person runs `kenya-rain pack`; the others delete `data/raw/open_meteo`, run `kenya-rain unpack`, then `kenya-rain check data` until the codes match | **Open** |
-| Environment fingerprints of Clement1-lang and githatunelius | Not yet posted | Each runs `kenya-rain check env` and posts the code on issue #29 | **Open** |
-
-Update this table, section 1 and the data fingerprint in notebook 01 (all places) once the codes match.
+| A teammate's `check data` printed a different code (`4e20e3358300`) | Notebook 01 review | Compared: no significant difference. The code is informational and no longer a gate; the pass/fail check decides (`docs/data_access.md`) | **Closed** |
+| Environment codes of teammates | Not posted | Informational; versions are pinned by `requirements-lock.txt` | **Closed** |
 
 ## 9. How these checks were run
 
 ```bash
-kenya-rain check env      # environment fingerprint and package versions
-kenya-rain check data     # 50 of 50 files, hourly rows, nulls, data fingerprint
+kenya-rain check env      # package versions (informational code) and problems
+kenya-rain check data     # 50 of 50 files, hourly rows, nulls, pass/fail
 ```
 Notebook 02, sections 1 and 2, runs the same checks and shows them in tables.

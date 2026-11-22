@@ -1,7 +1,7 @@
 # Data folder
 
 Nothing in here is committed except this file and `.gitkeep` placeholders. Everything is
-reproducible with `make collect build`.
+reproducible with `kenya-rain data --build`.
 
 | Folder | Contents | Produced by |
 |---|---|---|
@@ -13,13 +13,13 @@ reproducible with `make collect build`.
 Rules: never edit raw files by hand; record the download date; keep every licence/attribution
 requirement in `../ATTRIBUTION.md`. Column meanings are in `../docs/data_dictionary.md`.
 
-**Fingerprints.** `processed/.build_fingerprint.json` stores a hash of the raw-file inventory
-and the settings that affect the tables. `make build` skips when it still matches and the
-outputs exist; change a config or add raw files and it rebuilds. `make train` does the same
-using `models/.train_fingerprint.json`. Delete the file or pass `--force` to rebuild.
+**Build cache.** `processed/.build_fingerprint.json` stores a hash of the raw-file inventory and the
+settings that affect the tables. `kenya-rain build` skips when it still matches and the outputs exist; change a
+config or add raw files and it rebuilds. `kenya-rain train` does the same using `models/.train_fingerprint.json`.
+Delete the file or pass `--force` to rebuild. This is an internal cache: nobody has to compare these values.
 
-**Sharing the raw data.** After `kenya-rain check data` passes (50 of 50 files), one person runs
-`kenya-rain pack`, uploads the zip to the team's Google Drive folder and puts the link and the
-printed data fingerprint in the main README. Everyone else downloads it and runs
-`kenya-rain unpack <zip>`, which puts every file in `raw/open_meteo/<city>/`. Existing files are
-kept unless you pass `--force`. Never commit the zip: `*.zip` and `data/` are git-ignored.
+**Getting the raw data.** Run `kenya-rain data` (add `--build` to also build the tables). It makes
+`raw/open_meteo/` complete from the public Open-Meteo archive, fetching only what is missing or damaged, and ends
+with the same pass/fail check as `kenya-rain check data`. To skip the downloads start from a snapshot:
+`kenya-rain data --from <zip, folder or direct link>`. A snapshot is made with `kenya-rain pack`. Never commit the
+zip: `*.zip` and `data/` are git-ignored. Details, other cities and years: `../docs/data_access.md`.

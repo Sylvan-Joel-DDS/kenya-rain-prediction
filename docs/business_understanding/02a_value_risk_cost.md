@@ -26,5 +26,5 @@
 * **Caveat:** Predictions describe regional reanalysis grid cells and supplement, rather than replace, official Kenya Meteorological Department (KMD) forecasts.
 
 ### Project's Own Operational Cost
-* **Data Cost:** Zero (uses the free non-commercial tier of the Open-Meteo Historical Weather API pinned to `models=era5`, verified at 50 of 50 files, 439,200 hourly rows [87,840 per city], 0 nulls, fingerprint `58f76b85d0c5`).
+* **Data Cost:** Zero (uses the free non-commercial tier of the Open-Meteo Historical Weather API pinned to `models=era5`, verified at 50 of 50 files, 439,200 hourly rows [87,840 per city], 0 nulls).
 * **Tooling & Privacy Cost:** Zero licensing fees (built entirely with open-source tools) and zero personal or sensitive data collected.

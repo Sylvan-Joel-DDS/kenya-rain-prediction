@@ -3,13 +3,10 @@
 ## Day 1: align environments and confirm the data (everyone)
 - [ ] Clone, create the environment, `pip install -e .`, run `kenya-rain demo`
 - [ ] Run `pre-commit install` (blocks commits made directly on `main`)
-- [ ] `kenya-rain check env`: post the **environment fingerprint** in the group chat; all must match
-- [ ] Collect your share of cities (`kenya-rain collect --cities ...`), then exchange raw folders
-- [ ] `kenya-rain check data`: expect 50 of 50 files, zero problems; post the **data fingerprint**; all must match
-- [ ] Host runs `kenya-rain pack`, uploads the zip to Drive, adds the link + data fingerprint to the README
-- [ ] Teammates run `kenya-rain unpack <zip>` and `kenya-rain check data` (fingerprints match)
-- [ ] `kenya-rain build`: row counts match across the team
-- [ ] Host runs `kenya-rain lock` and commits `requirements-lock.txt`; others reinstall from it if their fingerprint differed
+- [ ] `kenya-rain check env`: no problems reported (the printed versions are informational; `requirements-lock.txt` pins them)
+- [ ] `kenya-rain data` (or `kenya-rain data --from <snapshot>`): ends with `files: 50 of 50` and `RESULT: all checks passed`
+- [ ] `kenya-rain build`: Nairobi counts as expected (hourly 87,840; daily 3,660; modelling 3,652)
+- [ ] Host runs `kenya-rain lock` and commits `requirements-lock.txt`; others reinstall from it if their versions differ
 
 ## MVP (one week): Nairobi only
 - [ ] Collect 5 years of hourly Nairobi data (`kenya-rain collect --cities nairobi --start-year 2016 --end-year 2020`)

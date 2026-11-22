@@ -4,7 +4,7 @@
 easy-to-use local forecasts are not available to everyone. This project builds and honestly tests a
 next-day rain classifier for Nairobi, Eldoret, Kisumu, Mombasa and Nakuru. It uses ten years
 (2016-2025) of hourly ERA5 data from Open-Meteo, a complete dataset verified at 50 of 50 files and
-439,200 hourly rows with no missing values (data fingerprint `58f76b85d0c5`).
+439,200 hourly rows with no missing values.
 
 **Value.** The potential value lies in earlier, better-calibrated rain warnings for people exposed
 to weather risk, fewer wasted inputs and delays (a cost saving that rests on assumptions still to be
