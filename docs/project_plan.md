@@ -9,9 +9,10 @@
 - [ ] Host runs `kenya-rain lock` and commits `requirements-lock.txt`; others reinstall from it if their versions differ
 
 ## MVP (one week): Nairobi only
-- [ ] Collect 5 years of hourly Nairobi data (`kenya-rain collect --cities nairobi --start-year 2016 --end-year 2020`)
-- [ ] Aggregate to daily, build lag features (`kenya-rain build --cities nairobi`)
-- [ ] Logistic regression vs always-dry and persistence baselines (notebook 04)
+- [x] Collect hourly Nairobi data (the full 10 years, 2016-2025, were already collected; the proposal assumed 5)
+- [x] Aggregate to daily, build lag features and check for leakage (notebook 03; `kenya-rain build`)
+- [x] Logistic regression vs always-dry and persistence baselines (notebook 04)
+- [x] MVP summary and decision: proceed to all five cities (`docs/mvp/02_mvp_summary.md`)
 
 ## Full project
 - [ ] Week 1: literature review, confirm APIs/terms/coordinates (see `data_sources.md`)
