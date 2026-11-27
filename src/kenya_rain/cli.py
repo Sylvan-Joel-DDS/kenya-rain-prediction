@@ -16,7 +16,7 @@ from kenya_rain import config as C
 from kenya_rain import fingerprint as fp
 from kenya_rain import share, verify
 from kenya_rain.data import clean, collect, validate
-from kenya_rain.features.build import TARGET, add_features, feature_columns
+from kenya_rain.features.build import TARGET, add_features, selected_features
 from kenya_rain.io import read_table, write_table
 from kenya_rain.models import predict, train
 from kenya_rain.visualization import plots
@@ -110,7 +110,7 @@ def cmd_report(args, cfg) -> None:
     table = read_table(C.PROCESSED_DIR / "features.parquet")
     daily = read_table(C.PROCESSED_DIR / "daily.parquet")
     mcfg = cfg["model"]["features"]
-    feats = feature_columns(mcfg["precip_lags"], tuple(mcfg["rolling_windows"]))
+    feats = selected_features(mcfg)
     F = C.FIGURES_DIR
     plots.save(plots.monthly_rainfall_by_city(daily), F / "monthly_rainfall_by_city.png")
     plots.save(plots.rainy_day_frequency_by_season(table), F / "rainy_day_frequency_by_season.png")
