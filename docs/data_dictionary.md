@@ -49,3 +49,28 @@ The last day of each city has no tomorrow and is dropped. The first 7 buffer day
 25 Dec 2015) exist only so the first lag features are complete and are dropped.
 
 Expected size: about 18,250 daily rows (5 cities × ~3,650 days) from about 438,000 hourly rows.
+
+
+
+## Configurable Model Features
+
+The model features can be controlled through the `features` section in `configs/model.yaml`.
+
+The `drop` option allows selected numeric features to be excluded from model inputs without removing them from the modelling table.
+
+By default, `drop` is an empty list (`[]`), meaning all 28 numeric features are available to the model.
+
+To exclude features, add their exact column names to the `drop` list:
+
+```yaml
+features:
+  precip_lags: 7
+  rolling_windows: [3, 7]
+  drop: []
+```
+
+Feature names listed under `drop` must match existing model feature columns. Unknown feature names raise a `ValueError`.
+
+The selected features are used consistently during model training and reporting. The saved model metadata also records the features used during training.
+
+Changing the `drop` list changes the training fingerprint. Therefore, running `kenya-rain train` after changing this configuration triggers a new training run.
