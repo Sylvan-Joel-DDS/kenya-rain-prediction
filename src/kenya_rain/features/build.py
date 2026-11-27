@@ -22,7 +22,7 @@ def feature_columns(precip_lags: int = 7, rolling_windows: tuple[int, ...] = (3,
     cols += [f"temp_mean_roll{w}" for w in rolling_windows]
     cols += [
         "temp_mean", "temp_min", "temp_max", "temp_mean_change_1d",
-        "humidity_mean", "pressure_mean", "pressure_change_24h",
+        "humidity_mean","humidity_anomaly", "pressure_mean", "pressure_change_24h",
         "wind_mean", "wind_max", "cloud_mean",
         "month_sin", "month_cos",
     ]
@@ -52,6 +52,12 @@ def _city_features(
         g[f"rain_days_{w}d"] = rainy.rolling(w, min_periods=w).sum()
         g[f"humidity_mean_roll{w}"] = g["humidity_mean"].rolling(w, min_periods=w).mean()
         g[f"temp_mean_roll{w}"] = g["temp_mean"].rolling(w, min_periods=w).mean()
+    roll7 = (
+        g[f"humidity_mean_roll{7}"]
+        if 7 in windows
+        else g["humidity_mean"].rolling(7, min_periods=7).mean()
+    )
+    g["humidity_anomaly"] = g["humidity_mean"] - roll7
     g["temp_mean_change_1d"] = g["temp_mean"].diff(1)
     g["pressure_change_24h"] = g["pressure_mean"].diff(1)
     # target: tomorrow's total rainfall, same city only

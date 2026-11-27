@@ -46,3 +46,20 @@ def test_cities_never_mix():
 def test_month_encoding_is_cyclic():
     t = add_features(small_daily(), start_date="2016-01-01")
     assert np.allclose(t["month_sin"] ** 2 + t["month_cos"] ** 2, 1.0)
+
+def test_humidity_anomaly_no_future_leakage():
+    daily = small_daily()
+    cut = daily["date"].iloc[300]
+    base = add_features(daily, with_target=False)
+    altered = daily.copy()
+    altered.loc[altered["date"] > cut, ["humidity_mean", "precip_mm", "temp_mean", "pressure_mean"]] = 999.0
+    new = add_features(altered, with_target=False)
+    a = base.loc[base["date"] <= cut, ["date", "humidity_anomaly"]].set_index("date")
+    b = new.loc[new["date"] <= cut, ["date", "humidity_anomaly"]].set_index("date")
+    assert a.equals(b)
+
+
+def test_humidity_anomaly_equals_difference():
+    t = add_features(small_daily(), rolling_windows=(3, 7), start_date="2016-01-01")
+    expected = t["humidity_mean"] - t["humidity_mean_roll7"]
+    assert np.allclose(t["humidity_anomaly"], expected)
