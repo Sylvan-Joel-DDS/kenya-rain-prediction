@@ -8,6 +8,7 @@ split:                            # time-ordered; never shuffled
 features:
   precip_lags: 7                  # precip_lag_1 .. precip_lag_7
   rolling_windows: [3, 7]         # humidity / temperature rolling means, rainy-day counts
+  drop: []                        # names listed here are removed from the model inputs
 
 selection:
   metric: pr_auc                  # chosen on the validation year only
