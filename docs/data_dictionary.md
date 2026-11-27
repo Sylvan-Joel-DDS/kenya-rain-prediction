@@ -37,6 +37,7 @@ Every feature on row *t* uses information up to the end of day *t* only.
 | `precip_mm`, `precip_lag_1` … `precip_lag_7` | float | rainfall today and each of the previous 7 days |
 | `rain_days_3d`, `rain_days_7d` | int | rainy days in the last 3 / 7 days, including today |
 | `humidity_mean_roll3/7`, `temp_mean_roll3/7` | float | rolling means over 3 / 7 days |
+| `humidity_anomaly` | float | `humidity_mean` minus 7-day rolling mean of `humidity_mean` (day *t* and earlier only) |
 | `temp_mean`, `temp_min`, `temp_max`, `temp_mean_change_1d` | float | today's temperature and its change from yesterday |
 | `humidity_mean`, `cloud_mean`, `wind_mean`, `wind_max` | float | today's atmosphere |
 | `pressure_mean`, `pressure_change_24h` | float | today's pressure and its change from yesterday's daily mean |
