@@ -87,6 +87,9 @@ def run_training(table: pd.DataFrame, cfg: dict[str, Any], model_dir: Path, tabl
     mcfg = cfg["model"]
     seed = mcfg["seed"]
     feats = selected_features(mcfg["features"])
+    missing = [c for c in ["city", *feats] if c not in table.columns]
+    if missing:
+        raise ValueError(f"The feature table is out of date (missing {missing}). Rebuild it: kenya-rain build --force")
     parts = time_split(table, mcfg["split"])
     train, valid, test = parts["train"], parts["valid"], parts["test"]
     cols = ["city", *feats]

@@ -16,7 +16,7 @@ from kenya_rain import config as C
 from kenya_rain import fingerprint as fp
 from kenya_rain import share, verify
 from kenya_rain.data import clean, collect, validate
-from kenya_rain.features.build import TARGET, add_features, selected_features
+from kenya_rain.features.build import TARGET, add_features, feature_columns, selected_features
 from kenya_rain.io import read_table, write_table
 from kenya_rain.models import predict, train
 from kenya_rain.visualization import plots
@@ -69,8 +69,13 @@ def _table_exists(path: Path) -> list[Path]:
 
 
 def _build_fingerprint(cfg, cities) -> str:
+    mcfg = cfg["model"]["features"]
     settings = {"cities": cfg["cities"], "data": cfg["data"],
-                "features": cfg["model"]["features"], "selected": sorted(cities or [])}
+                # `drop` only changes the model inputs, not the table, so it must not trigger a rebuild
+                "features": {k: v for k, v in mcfg.items() if k != "drop"},
+                # the feature list itself: adding or renaming a feature in code rebuilds the table
+                "feature_columns": feature_columns(mcfg["precip_lags"], tuple(mcfg["rolling_windows"])),
+                "selected": sorted(cities or [])}
     return fp.combine(fp.object_fingerprint(settings), fp.raw_fingerprint(C.RAW_DIR, cities))
 
 
