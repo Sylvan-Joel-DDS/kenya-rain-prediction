@@ -27,7 +27,7 @@ from kenya_rain.evaluation.metrics import (
     probability_metrics,
 )
 from kenya_rain.evaluation.splits import time_split
-from kenya_rain.features.build import TARGET, feature_columns
+from kenya_rain.features.build import TARGET, selected_features
 from kenya_rain.models.baselines import all_baselines
 
 log = logging.getLogger(__name__)
@@ -86,7 +86,7 @@ def run_training(table: pd.DataFrame, cfg: dict[str, Any], model_dir: Path, tabl
     """Full experiment: baselines, tuned models, thresholds on validation, test evaluation."""
     mcfg = cfg["model"]
     seed = mcfg["seed"]
-    feats = feature_columns(mcfg["features"]["precip_lags"], tuple(mcfg["features"]["rolling_windows"]))
+    feats = selected_features(mcfg["features"])
     parts = time_split(table, mcfg["split"])
     train, valid, test = parts["train"], parts["valid"], parts["test"]
     cols = ["city", *feats]

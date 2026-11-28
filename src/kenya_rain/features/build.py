@@ -106,3 +106,16 @@ def add_features(
     if with_target:
         df[TARGET] = df[TARGET].astype(int)
     return df.sort_values(ID_COLUMNS).reset_index(drop=True)
+def selected_features(features_cfg: dict) -> list[str]:
+    """Return configured model features after removing dropped features."""
+    features = feature_columns(
+        features_cfg["precip_lags"],
+        tuple(features_cfg["rolling_windows"]),
+    )
+    drop = features_cfg.get("drop", [])
+
+    unknown = set(drop) - set(features)
+    if unknown:
+        raise ValueError(f"Unknown features in drop: {sorted(unknown)}")
+
+    return [feature for feature in features if feature not in drop]
