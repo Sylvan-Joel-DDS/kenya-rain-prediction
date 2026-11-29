@@ -55,4 +55,4 @@ Out-of-fold predicted probabilities across the training folds (`7,305` total day
 ### Pipeline & Feature-Building Decision
 
 * **Feature set for notebook 05:** Carry **`all 27 features`** forward based on the 4-fold `2016–2022` evaluation.
-* **Features to build in `features/build.py` (separate PR):** **none** at this stage—`temp_range` and `precip_3d_sum` are redundant (`|rho| >= 0.80` with existing features), and adding the non-redundant candidates did not beat `all 27 features` in time-ordered cross-validation.
+* **Features to build in `features/build.py` (separate PR):** **none** at this stage (`humidity_anomaly` was later added to the table so it could be tested end to end; it is excluded from the model by default with `features.drop`, because on the 2023 validation year it moved PR-AUC by at most 0.0004 for logistic regression, random forest and gradient boosting)—`temp_range` and `precip_3d_sum` are redundant (`|rho| >= 0.80` with existing features), and adding the non-redundant candidates did not beat `all 27 features` in time-ordered cross-validation.
