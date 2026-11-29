@@ -37,7 +37,7 @@ Every feature on row *t* uses information up to the end of day *t* only.
 | `precip_mm`, `precip_lag_1` … `precip_lag_7` | float | rainfall today and each of the previous 7 days |
 | `rain_days_3d`, `rain_days_7d` | int | rainy days in the last 3 / 7 days, including today |
 | `humidity_mean_roll3/7`, `temp_mean_roll3/7` | float | rolling means over 3 / 7 days |
-| `humidity_anomaly` | float | `humidity_mean` minus 7-day rolling mean of `humidity_mean` (day *t* and earlier only) |
+| `humidity_anomaly` | float | `humidity_mean` minus 7-day rolling mean of `humidity_mean` (day *t* and earlier only). Built into the table but **not a model input by default** (see `features.drop` below) |
 | `temp_mean`, `temp_min`, `temp_max`, `temp_mean_change_1d` | float | today's temperature and its change from yesterday |
 | `humidity_mean`, `cloud_mean`, `wind_mean`, `wind_max` | float | today's atmosphere |
 | `pressure_mean`, `pressure_change_24h` | float | today's pressure and its change from yesterday's daily mean |
@@ -58,7 +58,7 @@ The model features can be controlled through the `features` section in `configs/
 
 The `drop` option allows selected numeric features to be excluded from model inputs without removing them from the modelling table.
 
-By default, `drop` is an empty list (`[]`), meaning all 28 numeric features are available to the model.
+By default, `drop` is `[humidity_anomaly]`, so the model uses the 27 numeric features studied in the EDA and the 28th, `humidity_anomaly`, stays in the table only. On the validation year it changed PR-AUC by at most 0.0004 for logistic regression, random forest and gradient boosting, so it earned no place (doc 10). Set `drop: []` to include it, for example in the notebook 05 comparison.
 
 To exclude features, add their exact column names to the `drop` list:
 
