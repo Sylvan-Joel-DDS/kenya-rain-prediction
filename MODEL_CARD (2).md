@@ -1,6 +1,5 @@
 # Model card: next-day rain classifier
 
-*Fill in the bracketed values from `models/model_metadata.json` after `make train`.*
 
 - **Task:** binary classification, `rain_tomorrow` = local-day total precipitation ≥ 1 mm.
 - **Model:** random forest, parameters {"n_estimators": 300, "max_depth": 12, "min_samples_leaf": 20}; decision threshold 0.40 (chosen on 2023).
