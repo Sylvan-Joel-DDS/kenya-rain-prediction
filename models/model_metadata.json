@@ -1,0 +1,76 @@
+{
+  "model_name": "random_forest",
+  "params": {
+    "n_estimators": 300,
+    "max_depth": 12,
+    "min_samples_leaf": 20
+  },
+  "threshold": 0.36999999999999994,
+  "features": [
+    "precip_mm",
+    "rainy_today",
+    "precip_lag_1",
+    "precip_lag_2",
+    "precip_lag_3",
+    "precip_lag_4",
+    "precip_lag_5",
+    "precip_lag_6",
+    "precip_lag_7",
+    "rain_days_3d",
+    "rain_days_7d",
+    "humidity_mean_roll3",
+    "humidity_mean_roll7",
+    "temp_mean_roll3",
+    "temp_mean_roll7",
+    "temp_mean",
+    "temp_min",
+    "temp_max",
+    "temp_mean_change_1d",
+    "humidity_mean",
+    "pressure_mean",
+    "pressure_change_24h",
+    "wind_mean",
+    "wind_max",
+    "cloud_mean",
+    "month_sin",
+    "month_cos"
+  ],
+  "target": "rain_tomorrow",
+  "rain_threshold_mm": 1.0,
+  "train_period": [
+    "2016-01-01",
+    "2022-12-31"
+  ],
+  "test_period": [
+    "2024-01-01",
+    "2025-12-30"
+  ],
+  "test_metrics": {
+    "model": "random_forest",
+    "split": "test",
+    "roc_auc": 0.8485504262816153,
+    "pr_auc": 0.8413686240516461,
+    "brier": 0.1584395865991604,
+    "threshold": 0.36999999999999994,
+    "precision": 0.7103088299260548,
+    "recall": 0.8812736103615758,
+    "f1": 0.7866088631984586,
+    "accuracy": 0.7572602739726028,
+    "tp": 1633,
+    "fp": 666,
+    "tn": 1131,
+    "fn": 220,
+    "brier_skill_vs_climatology": 0.2214358471248291
+  },
+  "test_expected_calibration_error": 0.02503375947048096,
+  "environment": {
+    "python": "3.11.18",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.4.6",
+    "joblib": "1.6.0",
+    "lightgbm": "4.7.0",
+    "gradient_boosting_backend": "lightgbm"
+  },
+  "trained_at_utc": "2026-11-30T05:53:17+00:00"
+}
