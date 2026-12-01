@@ -1,7 +1,7 @@
 # Predicting Tomorrow's Rain in Kenyan Cities
 
 [![CI](https://github.com/Sylvan-Joel-DDS/kenya-rain-prediction/actions/workflows/ci.yml/badge.svg)](https://github.com/Sylvan-Joel-DDS/kenya-rain-prediction/actions)
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![Python](https://img.shields.io/badge/python-3.10--3.12-blue)
 ![License](https://img.shields.io/badge/code-MIT-green)
 
 > **Not an official forecast.** Trained on reanalysis data, not station readings. Do not use for

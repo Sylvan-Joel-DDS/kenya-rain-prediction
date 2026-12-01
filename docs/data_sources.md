@@ -14,17 +14,17 @@ Single source of truth for where data comes from. Machine-readable copy:
 | **NASA POWER API** | Second independent check; fallback source | Stretch | <https://power.larc.nasa.gov/docs/services/api/> |
 | **Kenya Meteorological Department** | Domain knowledge, seasonal calendar, sense check | Reference | <https://meteo.go.ke/> |
 
-Terms: <https://open-meteo.com/en/terms> (free tier about 600/min, 5,000/hour, 10,000/day, **to be
-confirmed**), pricing <https://open-meteo.com/en/pricing>. See `../ATTRIBUTION.md`.
+Terms: <https://open-meteo.com/en/terms> (free tier: under 10,000 calls a day, 5,000 an hour, 600 a minute, 300,000 a month; non-commercial only;
+checked 1 Dec 2026), pricing <https://open-meteo.com/en/pricing>. See `../ATTRIBUTION.md`.
 
 **Week-1 confirmation checklist**
 
 - [x] Open the Nairobi 2016 test request in a browser; confirm variable names and units (all six present; wind in km/h).
 - [x] Run `kenya-rain geocode`; update `configs/cities.yaml` if coordinates differ (all within ~1.5 km; no change needed).
 - [x] Decide whether to pin `reanalysis_model: era5` in `configs/data.yaml` (pinned; default can switch to a 9 km model from 2017).
-- [ ] Confirm current free-tier limits and attribution wording.
-- [ ] Confirm `past_days` / `forecast_days` limits on the Forecast API (used by the app).
-- [ ] Check start dates of the Historical Forecast API before relying on it.
+- [x] Confirm current free-tier limits and attribution wording (limits above; CC BY 4.0 credit is in `ATTRIBUTION.md` and the app footer).
+- [x] Confirm `past_days` / `forecast_days` limits on the Forecast API (used by the app): documented ranges are 0-92 and 0-16; the app asks for 8 and 1.
+- [x] Check start dates of the Historical Forecast API before relying on it: all five cities returned hourly data for 18 Dec 2023 to 31 Dec 2025, the whole span notebook 07 uses; earlier years were not needed.
 
 **Fallback:** if the API is unavailable or limits are hit, spread requests over several days
 (re-running `make collect` skips files already downloaded), or request the same variables from
