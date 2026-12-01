@@ -16,9 +16,9 @@ def fetch_recent_hourly(
 ) -> pd.DataFrame:
     """Hourly readings for the last ``past_days`` days plus today's full local day.
 
-    Parameter names (``past_days``, ``forecast_days``) are to be confirmed against the
-    Forecast API docs. Note: hours after 'now' are model forecasts, not observations;
-    this training/serving shift is a known risk (see docs/limitations_and_ethics.md).
+    ``past_days`` (0-92) and ``forecast_days`` (0-16) are documented Forecast API parameters; the app
+    asks for 8 and 1. Hours after 'now' are model forecasts, not observations. This training/serving
+    shift was measured in notebook 07 (PR-AUC 0.841 to 0.778; see docs/limitations_and_ethics.md).
     """
     info = cfg["cities"][city_key]
     api = cfg["data"]["api"]

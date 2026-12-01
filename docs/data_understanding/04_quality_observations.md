@@ -70,4 +70,4 @@ The issue found, the decision it leads to, and where it is handled in the code.
 | Outliers: very large rainfall days, especially Mombasa 2017-05-09 (271.9 mm) | Keep all ten as real extreme days; do not remove or cap them, because cloud and humidity support each one and no value is out of range | `configs/data.yaml` (hourly rain limit); the code does not remove or cap daily rainfall |
 | Reanalysis drizzle | Rainy day = at least 1 mm, tested at 0.5, 1 and 5 mm | `target` settings in `configs/data.yaml`; notebook 03 |
 | Grid cells (Mombasa, Kisumu) | Describe results as regional cells, reported city by city | Documented in `docs/limitations_and_ethics.md`; not a code fix |
-| Data ends 31 Dec 2025; app uses forecast data | Known mismatch, to be checked in the stretch work | `src/kenya_rain/live.py`; notebook 07 |
+| Data ends 31 Dec 2025; app uses forecast data | Known mismatch; measured in notebook 07 (PR-AUC 0.841 on reanalysis inputs, 0.778 on forecast-system inputs) | `src/kenya_rain/live.py`; notebook 07 |

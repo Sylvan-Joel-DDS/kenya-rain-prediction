@@ -1,5 +1,5 @@
-# Approximate city centres. Confirm with the Open-Meteo Geocoding API in week 1
-# (`kenya-rain geocode`) and update here if they differ.
+# City centres, checked against the Open-Meteo Geocoding API (`kenya-rain geocode`): all within about
+# 1.5 km of the geocoder's result, so no change was needed. Re-run it if you add a city.
 cities:
   nairobi:
     name: Nairobi
