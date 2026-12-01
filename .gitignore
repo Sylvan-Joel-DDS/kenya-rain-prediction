@@ -56,4 +56,5 @@ Thumbs.db
 !reports/tables/best_model_by_city.csv
 !reports/tables/best_model_by_season.csv
 !reports/tables/test_predictions.csv
+!reports/tables/tuning_results.csv
 !docs/data_sources.csv
