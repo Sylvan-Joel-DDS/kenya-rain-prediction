@@ -12,9 +12,7 @@
 Rain affects farming, transport, construction and everyday plans, yet easy local forecasts are not
 available to everyone. This project builds a time-aware classifier that predicts whether it will
 rain **tomorrow** in Nairobi, Eldoret, Kisumu, Mombasa and Nakuru from the previous days of weather
-readings, and checks whether its probabilities can be trusted. *[Fill in after training: the best
-model improves PR-AUC by X over the "tomorrow = today" baseline and Y over monthly climatology on
-the 2024-2025 test years, with calibration error Z.]*
+readings, and checks whether its probabilities can be trusted. On the 2024-2025 test years the random forest reaches a PR-AUC of 0.841, 0.15 above the "tomorrow = today" baseline (0.691) and 0.10 above monthly climatology (0.745), with an expected calibration error of 0.025, so its percentages track how often it really rains. Fed with the forecast-system data the app uses instead of the reanalysis it was trained on, PR-AUC falls to 0.778, so the app's percentages are approximate.
 
 ## The Data
 
@@ -23,9 +21,8 @@ the 2024-2025 test years, with calibration error Z.]*
   Public, secondary data; no personal data.
 - **Contents:** hourly temperature, relative humidity, precipitation, sea-level pressure, wind speed
   and cloud cover, aggregated to one row per city per local day.
-- **Size:** about 438,000 hourly rows (8 columns) → about 18,250 daily rows → a modelling table of
-  about 18,200 rows with 27 numeric features + city. *[Replace with exact counts after `make build`;
-  they are printed in the build log.]*
+- **Size:** 439,200 hourly rows (8 columns) → 18,300 daily rows → a modelling table of 18,260 rows with
+  27 numeric features + city (the 7 buffer days before 1 Jan 2016 and each city's last day have no row).
 - **Target:** `rain_tomorrow` = 1 if tomorrow's total rainfall ≥ 1 mm (most days are dry, so the
   target is imbalanced).
 - **Attribution:** Weather data by Open-Meteo.com (CC BY 4.0), containing modified Copernicus Climate
@@ -72,25 +69,31 @@ Details: [`docs/methodology.md`](docs/methodology.md).
 
 ## Key Insights & Business Value
 
-*[Fill in with measured results from `reports/tables/` after `make train`; the questions below are
-what this project answers.]*
+Test years 2024-2025, measured on data the model never saw (tables in `reports/tables/`).
 
-- **How much better than the baselines?** *[e.g. "+X PR-AUC over persistence; Brier skill Y vs
-  climatology"]*
-- **Which signals matter most, and do they differ by region?** *[e.g. top factors for the highland,
-  lake, rift valley and coastal cities]*
-- **Can the probabilities be trusted?** *[calibration plot and expected calibration error]*
+- **How much better than the baselines?** The random forest beats "tomorrow = today" and monthly
+  climatology on every score: PR-AUC 0.841 against 0.691 and 0.745, Brier score
+  0.158 against 0.252 and 0.204. The three trained models are within about 0.01 PR-AUC of
+  each other, so the choice between them matters less than the features and the time-ordered split.
+- **Which signals matter most, and do they differ by region?** Today's rainfall (`precip_mm`) is the
+  strongest input in all five cities, followed overall by recent rain (`rainy_today`, `rain_days_3d`,
+  `rain_days_7d`) and humidity. Below first place the ranking differs between cities and is not firm
+  with one year of validation data (notebook 05).
+- **Can the probabilities be trusted?** Yes, on the reanalysis inputs it was trained on: expected calibration
+  error 0.025, and the average predicted rain rate (50.5%) is close to the observed one (50.8%).
 - **Impact:** a simple local rain alert for small-scale farmers, event organisers, construction and
   transport planners that supplements official forecasts, plus insight into patterns that precede rain.
+  The live app uses forecast-system inputs, where PR-AUC is lower (0.778, notebook 07), so it is a guide,
+  not an exact figure.
 
 | Model | PR-AUC | ROC-AUC | F1 (rain) | Brier |
 |---|---|---|---|---|
-| Always dry | | | | |
-| Persistence | | | | |
-| Climatology | | | | |
-| Logistic regression | | | | |
-| Random forest | | | | |
-| Gradient boosting | | | | |
+| Always dry | 0.508 | 0.500 | 0.000 | 0.508 |
+| Persistence | 0.691 | 0.748 | 0.752 | 0.252 |
+| Climatology | 0.745 | 0.753 | 0.731 | 0.204 |
+| Logistic regression | 0.834 | 0.840 | 0.777 | 0.163 |
+| Random forest | 0.841 | 0.849 | 0.787 | 0.158 |
+| Gradient boosting | 0.846 | 0.851 | 0.794 | 0.158 |
 
 **Limits:** reanalysis grid cells ≠ weather stations · reanalysis drizzles too often (threshold tested
 at 0.5 / 1 / 5 mm) · the app is fed forecast-system data while the model trained on reanalysis ·
@@ -100,9 +103,7 @@ not a replacement for KMD. See [`docs/limitations_and_ethics.md`](docs/limitatio
 
 1. Clone the repository: `git clone https://github.com/Sylvan-Joel-DDS/kenya-rain-prediction.git`
 2. Run `pip install -r requirements.txt` and `pip install -e .`
-   (or `conda env create -f environment.yml`). Once the maintainers have committed
-   `requirements-lock.txt` (created with `kenya-rain lock`), use `pip install -r requirements-lock.txt`
-   instead to reproduce the reported results exactly.
+   (or `conda env create -f environment.yml`). To reproduce the reported results exactly, use `pip install -r requirements-lock.txt` instead.
 3. Run `kenya-rain data --build` to get and check the data, then `kenya-rain all` (collect → build → train →
    report; or `make all`), then open the notebooks in `notebooks/` in order, starting with
    `01_data_collection_check.ipynb`.
@@ -209,8 +210,7 @@ displays them).*
 
 ## Author
 
-**[Your Name]** · [LinkedIn](https://www.linkedin.com/in/[your-profile]) ·
-[Portfolio](https://[your-portfolio]) · [GitHub](https://github.com/Sylvan-Joel-DDS)
+**Team:** [Sylvan-Joel-DDS](https://github.com/Sylvan-Joel-DDS) · [Clement1-lang](https://github.com/Clement1-lang) · [githatunelius](https://github.com/githatunelius) · [tiffany-4](https://github.com/tiffany-4)
 
-[Programme / Institution], [year]. Original proposal in [`docs/proposal/`](docs/proposal/).
+Flatiron School capstone project, 2026. Original proposal in [`docs/proposal/`](docs/proposal/).
 Code licensed MIT; data licences in [`ATTRIBUTION.md`](ATTRIBUTION.md).
