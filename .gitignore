@@ -52,4 +52,8 @@ Thumbs.db
 *.h5
 *.pkl
 *.csv
+!reports/tables/model_comparison.csv
+!reports/tables/best_model_by_city.csv
+!reports/tables/best_model_by_season.csv
+!reports/tables/test_predictions.csv
 !docs/data_sources.csv
