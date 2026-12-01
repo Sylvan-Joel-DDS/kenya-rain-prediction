@@ -138,7 +138,7 @@ kenya-rain-prediction/
 ├── LICENSE                      MIT, code only                               [committed]
 ├── ATTRIBUTION.md              data licences and required credits           [committed]
 ├── CITATION.cff                 how to cite this project                     [committed]
-├── requirements.txt             loose runtime deps (also used by Streamlit Cloud)
+├── requirements.txt             loose runtime deps (the deployed app uses app/requirements.txt)
 ├── requirements-dev.txt         + Jupyter, pytest, ruff, pre-commit
 ├── requirements-lock.txt        exact versions the results came from        [auto: run `kenya-rain lock`, then commit]
 ├── environment.yml              conda environment wrapping requirements.txt
@@ -187,7 +187,7 @@ kenya-rain-prediction/
 │   ├── evaluation/              splits.py  metrics.py  calibration.py
 │   └── visualization/           plots.py
 │
-├── app/                         Streamlit app + deploy notes                 [committed]
+├── app/                         Streamlit app, deploy notes, pinned requirements [committed]
 ├── models/                      rain_model.joblib + metadata + MODEL_CARD.md [auto; model committed]
 ├── tests/                       unit tests, no network needed                [committed]
 ├── reports/                     figures/ tables/ (auto), slides/             [auto / committed]

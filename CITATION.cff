@@ -3,8 +3,14 @@ message: "If you use this project, please cite it as below."
 title: "Predicting Tomorrow's Rain in Kenyan Cities from Past Weather Readings"
 type: software
 authors:
-  - family-names: "[Surname]"
-    given-names: "[Given name]"
+  - family-names: "Surname1"
+    given-names: "Given1"
+  - family-names: "Surname2"
+    given-names: "Given2"
+  - family-names: "Surname3"
+    given-names: "Given3"
+  - family-names: "Surname4"
+    given-names: "Given4"
 version: 0.1.0
 date-released: "2026-01-01"
 license: MIT
