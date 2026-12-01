@@ -1,0 +1,19 @@
+model,params,roc_auc,pr_auc,brier
+logistic_regression,"{""C"": 0.01}",0.8668907932004498,0.8478152130112427,0.14923054328284352
+logistic_regression,"{""C"": 0.1}",0.8690138432513547,0.8472968018260691,0.14811551484218924
+logistic_regression,"{""C"": 1.0}",0.8689885114041563,0.8458317504646461,0.14820471940708607
+logistic_regression,"{""C"": 10.0}",0.8684794619033145,0.8447564397989208,0.1484138589462908
+random_forest,"{""n_estimators"": 300, ""max_depth"": 6, ""min_samples_leaf"": 5}",0.8718944361613326,0.8520288439904085,0.14698711475232115
+random_forest,"{""n_estimators"": 300, ""max_depth"": 6, ""min_samples_leaf"": 20}",0.8716821311562422,0.8517889981464033,0.1469938572929322
+random_forest,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 5}",0.8733178447181893,0.8544233900838976,0.14469727493502527
+random_forest,"{""n_estimators"": 300, ""max_depth"": 12, ""min_samples_leaf"": 20}",0.8738510197877916,0.8555289689914609,0.1447546064751227
+random_forest,"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_leaf"": 5}",0.8730657325246443,0.8543703749717795,0.14499070327913727
+random_forest,"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_leaf"": 20}",0.874063324792882,0.8554560050887399,0.14456979100420847
+gradient_boosting,"{""learning_rate"": 0.03, ""max_depth"": 3, ""n_estimators"": 200}",0.8731935980390737,0.8532520255921442,0.14512577546616454
+gradient_boosting,"{""learning_rate"": 0.03, ""max_depth"": 3, ""n_estimators"": 400}",0.8733528267928916,0.8508953397604335,0.14482170899739252
+gradient_boosting,"{""learning_rate"": 0.03, ""max_depth"": 5, ""n_estimators"": 200}",0.8735313560017177,0.8504394691188082,0.14481441269144477
+gradient_boosting,"{""learning_rate"": 0.03, ""max_depth"": 5, ""n_estimators"": 400}",0.873282862643487,0.8474028397121806,0.1446051353517405
+gradient_boosting,"{""learning_rate"": 0.1, ""max_depth"": 3, ""n_estimators"": 200}",0.8732744186944207,0.8514685303845044,0.14497876830745487
+gradient_boosting,"{""learning_rate"": 0.1, ""max_depth"": 3, ""n_estimators"": 400}",0.8710717542666069,0.8483418751288125,0.1458254712841399
+gradient_boosting,"{""learning_rate"": 0.1, ""max_depth"": 5, ""n_estimators"": 200}",0.8685277130408351,0.8405969458011632,0.1471007005249259
+gradient_boosting,"{""learning_rate"": 0.1, ""max_depth"": 5, ""n_estimators"": 400}",0.8626253926436316,0.8343744110087578,0.1508177136586328
