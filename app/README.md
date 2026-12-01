@@ -7,5 +7,7 @@ make app            # streamlit run app/streamlit_app.py
 
 **Deploying to Streamlit Community Cloud:** point it at `app/streamlit_app.py`, and make sure
 `models/rain_model.joblib` and `models/model_metadata.json` are committed (they are
-un-ignored in `.gitignore`). The root `requirements.txt` is used for the build.
+un-ignored in `.gitignore`). Streamlit Cloud installs only the first dependency file it finds, starting in the app's own folder, so
+`app/requirements.txt` (pinned to the versions the model was trained with) is used, not the root file.
+In the app's Advanced settings choose **Python 3.11**; it cannot be changed after deploying.
 Keep the attribution footer and the "not an official forecast" notice.

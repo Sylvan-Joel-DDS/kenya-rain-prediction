@@ -6,11 +6,22 @@ No user accounts, locations or personal data are collected; the only input is a 
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import streamlit as st
 
-from kenya_rain.config import load_config
-from kenya_rain.live import fetch_recent_hourly, latest_feature_row
-from kenya_rain.models.predict import load_bundle, predict_rain_probability, top_factors
+# The package lives in src/. Add it to the path so the app also runs where the package is not
+# installed (for example on Streamlit Community Cloud, which only installs the requirements file).
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from kenya_rain.config import load_config  # noqa: E402
+from kenya_rain.live import fetch_recent_hourly, latest_feature_row  # noqa: E402
+from kenya_rain.models.predict import (  # noqa: E402
+    load_bundle,
+    predict_rain_probability,
+    top_factors,
+)
 
 st.set_page_config(page_title="Kenya rain outlook", page_icon="🌧️", layout="centered")
 
@@ -40,7 +51,9 @@ st.caption(cfg["cities"][city_key]["setting"])
 try:
     row = latest_feature_row(_recent(city_key), cfg)
 except Exception as exc:  # network or data problem: fail gracefully
-    st.error(f"Could not load recent readings right now ({exc}). Please try again later.")
+    st.error("Could not load recent readings right now. Please try again later.")
+    with st.expander("Technical details"):
+        st.code(f"{type(exc).__name__}: {exc}")
     st.stop()
 
 p = float(predict_rain_probability(bundle, row)[0])
@@ -49,13 +62,22 @@ col1, col2 = st.columns(2)
 col1.metric(f"Chance of ≥ {rain_mm:g} mm rain tomorrow", f"{p:.0%}")
 col2.metric("Alert threshold", f"{meta['threshold']:.0%}",
             help="Chosen on validation data to balance missed rain and false alarms.")
+st.caption("Approximate: treat this as a guide to how likely rain is, not an exact figure.")
 st.progress(min(max(p, 0.0), 1.0))
 st.write("**Rain alert**" if p >= meta["threshold"] else "No rain alert")
 
-st.subheader("Main factors")
 factors = top_factors(bundle, row, k=5)
-st.dataframe(factors.rename(columns={"effect": "weight"}), hide_index=True, use_container_width=True)
-st.caption(f"Based on data up to {row['date'].iloc[0]:%d %b %Y} (local time).")
+is_global = factors["kind"].iloc[0] == "global importance"
+st.subheader("What the model relies on most" if is_global else "Main factors for this forecast")
+st.table(factors.set_index("feature")[["effect"]].rename(columns={"effect": "weight"}))
+st.caption(
+    "The same ranking applies every day: it shows what the model uses most overall, "
+    "not why today's figure is high or low."
+    if is_global
+    else "Positive weights push towards rain, negative towards dry."
+)
+st.caption(f"Based on data up to {row['date'].iloc[0]:%d %b %Y} (local time); "
+           "the later hours of today are forecasts, not observations.")
 
 with st.expander("About this model and its limits"):
     tm = meta["test_metrics"]
@@ -64,7 +86,10 @@ with st.expander("About this model and its limits"):
         f"- Held-out test ({meta['test_period'][0]} to {meta['test_period'][1]}): "
         f"PR-AUC {tm['pr_auc']:.2f}, Brier {tm['brier']:.3f}.\n"
         "- Trained on **reanalysis** (grid-cell averages), not station readings.\n"
-        "- Today's later hours come from a forecast model, which can differ from training data.\n"
+        "- The live inputs come from a forecast system, not the reanalysis the model was trained on. "
+        "In a check on the same test days (notebook 07), PR-AUC fell from about 0.84 to about 0.78 "
+        "and the model gave rain about 5 points too little on average, so read the percentage as "
+        "approximate.\n"
         "- **Do not use for severe weather or safety decisions.** Follow the "
         "[Kenya Meteorological Department](https://meteo.go.ke/)."
     )
