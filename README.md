@@ -206,11 +206,17 @@ displays them).*
 | **ROC curve** | **Top factors** |
 | ![ROC curve](docs/images/roc_curve.png) | ![Feature importance](docs/images/feature_importance.png) |
 
-**Web app:** ![Streamlit app screenshot](docs/images/app_screenshot.png)
+## Project links
+
+| | |
+|---|---|
+| 🌧️ [Streamlit App](https://kenya-rain-prediction-iccdfxmmtmwbybp3ijunpc.streamlit.app/) | Pick a city and see tomorrow's chance of rain |
+| 📊 [Tableau Dashboard](https://public.tableau.com/views/Kenya-City_rain_prediction_dashboard/Willitraintomorrow) | Explore results by city, year and alert level |
+| 📄 [Model card](MODEL_CARD.md) | What the model does, how it was tested, and its limits |
 
 ## Author
 
 **Team:** [Sylvan-Joel-DDS](https://github.com/Sylvan-Joel-DDS) · [Clement1-lang](https://github.com/Clement1-lang) · [githatunelius](https://github.com/githatunelius) · [tiffany-4](https://github.com/tiffany-4)
 
-Flatiron School capstone project, 2026. Original proposal in [`docs/proposal/`](docs/proposal/).
+Moringa School capstone project, 2026. Original proposal in [`docs/proposal/`](docs/proposal/).
 Code licensed MIT; data licences in [`ATTRIBUTION.md`](ATTRIBUTION.md).
