@@ -7,12 +7,22 @@
 > **Not an official forecast.** Trained on reanalysis data, not station readings. Do not use for
 > severe weather or safety decisions; follow the [Kenya Meteorological Department](https://meteo.go.ke/).
 
+## Project links
+
+| Link | What it is |
+|---|---|
+| 🌧️ [Streamlit App](https://kenya-rain-prediction-iccdfxmmtmwbybp3ijunpc.streamlit.app/) | Pick a city and see tomorrow's chance of rain |
+| 📊 [Tableau Dashboard](https://public.tableau.com/views/Kenya-City_rain_prediction_dashboard/Willitraintomorrow) | Explore results by city, year and alert level |
+| 🎞️ [Slides](reports/slides/kenya_rain_prediction_slides.pdf) | The stakeholder presentation (PDF) |
+| 📄 [Model card](models/MODEL_CARD.md) | What the model does, how it was tested, and its limits |
+| 📚 [Methodology](docs/methodology.md) · [Limitations and ethics](docs/limitations_and_ethics.md) | How it was built, and where it should not be used |
+
 ## Executive Summary
 
 Rain affects farming, transport, construction and everyday plans, yet easy local forecasts are not
 available to everyone. This project builds a time-aware classifier that predicts whether it will
 rain **tomorrow** in Nairobi, Eldoret, Kisumu, Mombasa and Nakuru from the previous days of weather
-readings, and checks whether its probabilities can be trusted. On the 2024-2025 test years the random forest reaches a PR-AUC of 0.841, 0.15 above the "tomorrow = today" baseline (0.691) and 0.10 above monthly climatology (0.745), with an expected calibration error of 0.025, so its percentages track how often it really rains. Fed with the forecast-system data the app uses instead of the reanalysis it was trained on, PR-AUC falls to 0.778, so the app's percentages are approximate.
+readings, and checks whether its probabilities can be trusted. On the 2024-2025 test years the random forest reaches a PR-AUC of 0.841, 0.15 above the "tomorrow = today" baseline (0.691) and 0.10 above monthly climatology (0.745), with an expected calibration error of 0.025, so its percentages track how often it really rains. At its 37% alert level it catches 88% of rainy days (1,633 of 1,853) and 71% of its rain alerts are real. Fed with the forecast-system data the app uses instead of the reanalysis it was trained on, PR-AUC falls to 0.778, so the app's percentages are approximate.
 
 ## The Data
 
@@ -81,6 +91,10 @@ Test years 2024-2025, measured on data the model never saw (tables in `reports/t
   with one year of validation data (notebook 05).
 - **Can the probabilities be trusted?** Yes, on the reanalysis inputs it was trained on: expected calibration
   error 0.025, and the average predicted rain rate (50.5%) is close to the observed one (50.8%).
+- **What does the alert level do?** The app shows a "rain alert" when the chance is at least 37%, a level
+  picked on the 2023 validation year. On the test years that catches 88% of rainy days (recall 0.881) and
+  71% of alerts are real (precision 0.710), so about 29 in 100 alerts are false alarms. A higher level
+  gives fewer false alarms but misses more rain.
 - **Impact:** a simple local rain alert for small-scale farmers, event organisers, construction and
   transport planners that supplements official forecasts, plus insight into patterns that precede rain.
   The live app uses forecast-system inputs, where PR-AUC is lower (0.778, notebook 07), so it is a guide,
@@ -95,9 +109,22 @@ Test years 2024-2025, measured on data the model never saw (tables in `reports/t
 | Random forest | 0.841 | 0.849 | 0.787 | 0.158 |
 | Gradient boosting | 0.846 | 0.851 | 0.794 | 0.158 |
 
+The random forest was chosen on the 2023 validation year, where it scored highest (PR-AUC 0.855, against
+0.853 for gradient boosting). On the test years gradient boosting is 0.005 higher, which is within noise;
+the choice was not reopened, so the test years remain a fair exam.
+
 **Limits:** reanalysis grid cells ≠ weather stations · reanalysis drizzles too often (threshold tested
 at 0.5 / 1 / 5 mm) · the app is fed forecast-system data while the model trained on reanalysis ·
 not a replacement for KMD. See [`docs/limitations_and_ethics.md`](docs/limitations_and_ethics.md).
+
+## Scope: MVP and stretch goals
+
+| | Status |
+|---|---|
+| **MVP:** Nairobi, 5 years of data, baselines and a first classifier | Done, then widened to all five cities and ten years ([`docs/mvp/`](docs/mvp/02_mvp_summary.md)) |
+| **Stretch:** compare with archived forecasts (training versus app inputs) | Done: PR-AUC 0.841 → 0.778 (notebook 07) |
+| **Stretch:** CHIRPS and NASA POWER cross-checks, KMD station data | Not done; no outside data used in the final analysis |
+| **Stretch:** rainfall-amount regression | Not done; the project predicts rain or no rain |
 
 ## How To Run This Project
 
@@ -206,13 +233,13 @@ displays them).*
 | **ROC curve** | **Top factors** |
 | ![ROC curve](docs/images/roc_curve.png) | ![Feature importance](docs/images/feature_importance.png) |
 
-## Project links
+### The app
 
-| | |
-|---|---|
-| 🌧️ [Streamlit App](https://kenya-rain-prediction-iccdfxmmtmwbybp3ijunpc.streamlit.app/) | Pick a city and see tomorrow's chance of rain |
-| 📊 [Tableau Dashboard](https://public.tableau.com/views/Kenya-City_rain_prediction_dashboard/Willitraintomorrow) | Explore results by city, year and alert level |
-| 📄 [Model card](MODEL_CARD.md) | What the model does, how it was tested, and its limits |
+<img src="docs/images/app_screenshot.png" alt="Streamlit app showing a 66% chance of rain in Nairobi against a 37% alert level" width="360">
+
+Choose a city to see tomorrow's chance of rain next to the 37% alert level, a "Rain alert" or "No rain alert",
+and what the model relies on most. It uses live forecast-system inputs, so read the percentage as a guide.
+Run it yourself with `make app`, or use the [hosted app](https://kenya-rain-prediction-iccdfxmmtmwbybp3ijunpc.streamlit.app/).
 
 ## Author
 
