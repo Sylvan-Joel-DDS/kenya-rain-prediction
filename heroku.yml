@@ -1,0 +1,9 @@
+# Heroku container deploy:
+#   heroku create <app> && heroku stack:set container
+#   heroku addons:create heroku-postgresql:essential-0     # check the current plan name; sets DATABASE_URL
+#   heroku config:set ADMIN_TOKEN=<long random string>
+#   git push heroku main
+# Nightly job: add the Heroku Scheduler add-on and run `python -m kenya_rain.service.nightly` daily.
+build:
+  docker:
+    web: Dockerfile
