@@ -14,6 +14,7 @@
 | 🌧️ [Streamlit App](https://kenya-rain-prediction-iccdfxmmtmwbybp3ijunpc.streamlit.app/) | Pick a city and see tomorrow's chance of rain |
 | 📊 [Tableau Dashboard](https://public.tableau.com/views/Kenya-City_rain_prediction_dashboard/Willitraintomorrow) | Explore results by city, year and alert level |
 | 🎞️ [Slides](reports/slides/kenya_rain_prediction_slides.pdf) | The stakeholder presentation (PDF) |
+| 📑 [Stakeholder report](reports/Kenya-City_Rain_Prediction_Stakeholder_Report.pdf) | The full CRISP-DM report (PDF) |
 | 📄 [Model card](models/MODEL_CARD.md) | What the model does, how it was tested, and its limits |
 | 📚 [Methodology](docs/methodology.md) · [Limitations and ethics](docs/limitations_and_ethics.md) | How it was built, and where it should not be used |
 
@@ -217,7 +218,7 @@ kenya-rain-prediction/
 ├── app/                         Streamlit app, deploy notes, pinned requirements [committed]
 ├── models/                      rain_model.joblib + metadata + MODEL_CARD.md [auto; model committed]
 ├── tests/                       unit tests, no network needed                [committed]
-├── reports/                     figures/ tables/ (auto), slides/             [auto / committed]
+├── reports/                     figures/ tables/ (auto); slides/ and the stakeholder report [committed]
 └── docs/                        data dictionary, sources, methodology, ethics, plan, proposal/
     └── images/                  figures embedded in this README                  [committed]
 ```
