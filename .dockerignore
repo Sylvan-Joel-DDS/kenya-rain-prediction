@@ -1,0 +1,19 @@
+.git
+.github
+.venv
+venv
+__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+.ruff_cache
+.env
+*.zip
+data/
+notebooks/
+reports/
+docs/
+tests/
+app/
+node_modules
+# the image copies only what it needs (see Dockerfile)

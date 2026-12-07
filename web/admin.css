@@ -1,0 +1,14 @@
+#app.wide{max-width:1000px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpi{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi small{display:block;color:var(--muted);font-size:13px}
+.kpi b{font-size:30px}
+main#console{display:flex;flex-direction:column;gap:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th{text-align:left;color:var(--muted);font-weight:600;padding:8px 6px}
+td{padding:10px 6px;border-top:1px solid var(--mint)}
+.card.navy ol{margin:0;padding-left:20px;color:#BFD8D5}
+.inbox{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.inbox li{border-top:1px solid var(--mint);padding-top:10px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.inbox .ask-row{margin-top:2px}

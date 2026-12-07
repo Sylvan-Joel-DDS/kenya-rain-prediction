@@ -1,0 +1,14 @@
+# Pinned for the deployed API (Python 3.11). The first block is the same set the committed model was
+# trained with (models/model_metadata.json, "environment"): a pickled model can fail to load, or change
+# behaviour, under other scikit-learn / numpy / pandas versions. Keep it in step with app/requirements.txt.
+numpy==2.4.6
+pandas==3.1.1
+scikit-learn==1.9.1
+joblib==1.6.0
+requests>=2.31
+PyYAML>=6.0
+
+# Web API. Ranges, not pins: re-pin after the first successful deploy (`pip freeze`).
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+psycopg[binary]>=3.2

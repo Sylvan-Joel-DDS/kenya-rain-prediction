@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2B3A">
+<meta name="description" content="Tomorrow's chance of rain in Kenyan towns. A guide, not an official forecast.">
+<title>Rain tomorrow · Kenya</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <h1>Rain tomorrow</h1>
+    <span class="beta">Kenya · Beta</span>
+  </header>
+  <p id="offline" class="notice" role="status" hidden></p>
+
+  <main>
+    <!-- 1. Forecast -->
+    <section id="view-forecast" class="view" aria-labelledby="town-name">
+      <button id="town-btn" class="town" type="button" aria-label="Change town">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <span class="town-text"><b id="town-name">Nairobi</b><small>Tap to change town</small></span>
+        <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+
+      <p id="state" class="state" role="status" aria-live="polite">Loading the forecast…</p>
+
+      <article id="hero" class="hero" hidden>
+        <p id="hero-date" class="hero-date"></p>
+        <p class="hero-chance"><span id="chance">0</span><span class="pct">%</span><span class="hero-label">chance of rain</span></p>
+        <p id="alert" class="badge"></p>
+        <div class="meter" aria-hidden="true">
+          <div class="meter-fill" id="meter-fill"></div>
+          <div class="meter-mark" id="meter-mark"></div>
+        </div>
+        <div class="meter-scale"><span>0%</span><span id="alert-level" class="amber"></span><span>100%</span></div>
+        <p id="range" class="hero-note"></p>
+        <p id="caveat" class="hero-note"></p>
+      </article>
+
+      <section id="why" class="card" hidden>
+        <h2>Why this chance</h2>
+        <ul id="why-list" class="why"></ul>
+      </section>
+
+      <section id="track" class="card soft" hidden>
+        <h2 id="track-title">How reliable is it?</h2>
+        <p id="track-text"></p>
+      </section>
+
+      <a id="rate-link" class="cta" href="#/feedback" hidden>Rate this forecast or tell us what happened</a>
+    </section>
+
+    <!-- 2. Feedback, rating and questions -->
+    <section id="view-feedback" class="view" aria-labelledby="fb-title" hidden>
+      <div class="bar"><a class="back" href="#/" aria-label="Back to the forecast"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><h2 id="fb-title">Help us get better</h2></div>
+
+      <section class="card" id="checkin-card">
+        <p class="eyebrow">Yesterday's check-in</p>
+        <p id="checkin-text">Loading…</p>
+        <div id="checkin-buttons" class="choices" hidden>
+          <button type="button" class="choice" data-outcome="yes">Yes, it rained</button>
+          <button type="button" class="choice" data-outcome="no">No, it stayed dry</button>
+          <button type="button" class="choice" data-outcome="unsure">Not sure</button>
+        </div>
+        <p id="checkin-thanks" class="thanks" role="status" hidden>Thank you. Your report goes into our accuracy check.</p>
+      </section>
+
+      <section class="card" id="rating-card">
+        <p class="eyebrow">Rate today's forecast</p>
+        <div class="stars" id="stars" role="radiogroup" aria-label="Rating out of 5"></div>
+        <div class="tags" id="tags">
+          <button type="button" class="tag" data-tag="spot_on">Spot on</button>
+          <button type="button" class="tag" data-tag="too_cautious">Too cautious</button>
+          <button type="button" class="tag" data-tag="missed_rain">Missed the rain</button>
+          <button type="button" class="tag" data-tag="too_many_alerts">Too many alerts</button>
+        </div>
+        <button type="button" id="rating-send" class="primary" disabled>Send rating</button>
+        <p id="rating-thanks" class="thanks" role="status" hidden>Thank you for rating.</p>
+      </section>
+
+      <section class="card" id="ask-card">
+        <p class="eyebrow">Ask the team</p>
+        <label for="ask-input">Your question about the forecast</label>
+        <div class="ask-row">
+          <input id="ask-input" type="text" maxlength="500" autocomplete="off" placeholder="For example: why is it 66%?">
+          <button type="button" id="ask-send" class="primary">Send</button>
+        </div>
+        <p class="hint">Please do not include your name, phone number or exact location.</p>
+        <p id="ask-thanks" class="thanks" role="status" hidden>Thanks. We read every question.</p>
+        <div id="faq" class="faq">
+          <details open><summary>What does 66% mean?</summary><p>On days that look like tomorrow, it rained on about 2 in 3 of them.</p></details>
+          <details><summary>Why is the alert level 37%?</summary><p>It is set low on purpose so we catch most rainy days, at the cost of some false alarms.</p></details>
+          <details><summary>Is this an official forecast?</summary><p>No. For severe weather, follow the Kenya Meteorological Department.</p></details>
+        </div>
+      </section>
+    </section>
+
+    <!-- 3. Choose a town -->
+    <section id="view-towns" class="view" aria-labelledby="towns-title" hidden>
+      <div class="bar"><a class="back" href="#/" aria-label="Back to the forecast"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><h2 id="towns-title">Choose your town</h2></div>
+      <p class="eyebrow">Live now</p>
+      <ul id="towns-live" class="list"></ul>
+      <p class="eyebrow">Coming next</p>
+      <ul id="towns-next" class="list"></ul>
+      <section class="card navy">
+        <h2>Don't see your town?</h2>
+        <p>A town goes live once it passes four checks: enough weather history, it beats simple rules, its percentages are honest, and enough real-world reports.</p>
+        <button type="button" id="request-town" class="primary amber-btn">Request a town</button>
+      </section>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Not an official forecast. For severe weather follow the <a href="https://meteo.go.ke/" rel="noopener">Kenya Meteorological Department</a>.</p>
+    <p>Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Contains modified Copernicus Climate Change Service information. No accounts, no location tracking.</p>
+  </footer>
+</div>
+<script src="/app.js" defer></script>
+</body>
+</html>

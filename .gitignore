@@ -58,3 +58,7 @@ Thumbs.db
 !reports/tables/test_predictions.csv
 !reports/tables/tuning_results.csv
 !docs/data_sources.csv
+
+# --- Service runtime files ---
+data/app.sqlite3
+web/forecasts.json

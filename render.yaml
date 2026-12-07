@@ -1,0 +1,38 @@
+# Render Blueprint: web service + Postgres + nightly job.  New > Blueprint > pick this repo.
+# Plans below are the cheapest options for testing; check Render's current plan names and prices and
+# raise them for real use (a free web service sleeps when idle, and a free database expires).
+services:
+  - type: web
+    name: kenya-rain
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kenya-rain-db
+          property: connectionString
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: MODEL_VERSION
+        value: "1.0"
+
+  - type: cron
+    name: kenya-rain-nightly
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: python -m kenya_rain.service.nightly
+    schedule: "10 21 * * *"          # 00:10 East Africa Time (UTC+3)
+    plan: starter
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kenya-rain-db
+          property: connectionString
+      - key: MODEL_VERSION
+        value: "1.0"
+
+databases:
+  - name: kenya-rain-db
+    plan: free

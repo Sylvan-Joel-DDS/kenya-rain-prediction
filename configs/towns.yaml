@@ -1,0 +1,33 @@
+# Town rollout for the service (API + app). Read by kenya_rain.service.
+#
+# A town is served only when its status is "live". The committed model uses the city as an input, and
+# an unseen town is scored as a generic one (OneHotEncoder handle_unknown="ignore"), so it would give a
+# number nobody has checked. Towns therefore pass the gates below first.
+#
+# Gates (a town goes live when all four pass):
+#   history             at least 3 years of daily weather for the town (archive)
+#   beats_baseline      beats the best simple rule on a held-out year (re-train/evaluate with the town)
+#   honest_percentages  stated chance within 5 points of how often it rained (measured live, see monitor.py)
+#   user_reports        at least 100 outcome reports ("did it rain?") from users
+gates:
+  honesty_max_gap: 0.05
+  honesty_min_days: 30
+  min_user_reports: 100
+
+# Served by the committed model (validated in the capstone evaluation, test years 2024-2025).
+# test_pr_auc is the per-city test result from the model card and notebook 06.
+live:
+  nairobi: {test_pr_auc: 0.744}
+  eldoret: {test_pr_auc: 0.902}
+  kisumu: {test_pr_auc: 0.863}
+  mombasa: {test_pr_auc: 0.813}
+  nakuru: {test_pr_auc: 0.768}
+
+# Candidates are NOT served. Coordinates are approximate: run `kenya-rain geocode` and add the town to
+# configs/cities.yaml (and re-train) before moving it from here to live. "gates_passed" lists the gates
+# the team has verified by hand (history and beats_baseline); the other two are measured by the service.
+candidates:
+  nyeri:   {name: Nyeri,   latitude: -0.4201, longitude: 36.9476, status: testing,    gates_passed: [history, beats_baseline]}
+  thika:   {name: Thika,   latitude: -1.0332, longitude: 37.0693, status: testing,    gates_passed: [history]}
+  kitale:  {name: Kitale,  latitude: 1.0187,  longitude: 35.0020, status: collecting, gates_passed: []}
+  malindi: {name: Malindi, latitude: -3.2192, longitude: 40.1169, status: collecting, gates_passed: []}

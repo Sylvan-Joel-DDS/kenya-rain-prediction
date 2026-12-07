@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Team console · Rain tomorrow</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div id="app" class="wide">
+  <header class="top"><h1>Team console</h1><span class="beta">Monitoring and town rollout</span></header>
+  <section class="card" id="login">
+    <label for="token">Admin token</label>
+    <div class="ask-row"><input id="token" type="password" autocomplete="off"><button id="go" class="primary" type="button">Open</button></div>
+    <p id="msg" class="hint" role="status"></p>
+  </section>
+  <main id="console" hidden>
+    <section class="kpis" id="kpis"></section>
+    <section class="card"><h2>Towns</h2>
+      <div class="scroll"><table id="towns"><thead><tr><th>Town</th><th>Status</th><th>Reports</th><th>Rating</th><th>Days matched</th><th>Honesty gap</th><th>Gates</th></tr></thead><tbody></tbody></table></div>
+      <p class="hint">Honesty gap: how far the average stated chance is from how often it rained (under 5 points passes). Outcomes are the weather model's analysis of finished days, not station readings.</p>
+    </section>
+    <section class="card navy"><h2>Gates before a town goes live</h2>
+      <ol><li>At least 3 years of weather history</li><li>Beats the best simple rule on a held-out year</li><li>Honesty gap under 5 points over at least 30 matched days</li><li>At least 100 outcome reports from users</li></ol></section>
+    <section class="card"><h2>Question inbox</h2><ul id="inbox" class="inbox"></ul></section>
+  </main>
+</div>
+<script src="/admin.js" defer></script>
+</body>
+</html>

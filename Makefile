@@ -1,4 +1,4 @@
-.PHONY: help setup all collect build train report lock app demo test lint format clean
+.PHONY: help setup all collect build train report lock app api nightly docker demo test lint format clean
 
 PY ?= python
 
@@ -28,6 +28,15 @@ lock:           ## Write requirements-lock.txt (exact versions used for the resu
 
 app:            ## Run the Streamlit app locally
 	streamlit run app/streamlit_app.py
+
+api:            ## Run the API + mobile web app locally (needs: pip install -r requirements-api.txt)
+	PYTHONPATH=src uvicorn kenya_rain.api.main:app --reload --port 8080
+
+nightly:        ## Warm forecasts, record outcomes, write web/forecasts.json
+	PYTHONPATH=src $(PY) -m kenya_rain.service.nightly --snapshot web/forecasts.json
+
+docker:         ## Build the container image
+	docker build -t kenya-rain .
 
 demo:           ## Offline end-to-end smoke run on synthetic data (no network)
 	$(PY) -m kenya_rain.cli demo
