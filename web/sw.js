@@ -1,6 +1,6 @@
 /* Service worker: keeps the app shell available offline. Forecasts are handled by app.js
    (it saves the last forecast and says clearly when it is showing an old one). */
-const CACHE = "rain-shell-v1";
+const CACHE = "rain-shell-v2";
 const SHELL = ["/", "/styles.css", "/app.js", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {

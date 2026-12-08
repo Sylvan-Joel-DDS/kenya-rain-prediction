@@ -43,9 +43,46 @@
     const name = (location.hash || "#/").replace(/^#\/?/, "") || "forecast";
     const view = ["feedback", "towns"].includes(name) ? name : "forecast";
     for (const v of ["forecast", "feedback", "towns"]) $("view-" + v).hidden = v !== view;
+    for (const a of document.querySelectorAll(".tabbar a")) {
+      const on = a.dataset.view === view;
+      a.classList.toggle("on", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    }
+    $("chips").hidden = view !== "forecast";
     if (view === "feedback") openFeedback();
     if (view === "towns") openTowns();
     window.scrollTo(0, 0);
+  }
+
+  // ---- town chips ----------------------------------------------------------------------------
+  const FALLBACK_TOWNS = [["nairobi", "Nairobi"], ["eldoret", "Eldoret"], ["kisumu", "Kisumu"], ["mombasa", "Mombasa"], ["nakuru", "Nakuru"]];
+  function liveTowns() {
+    const live = state.towns.filter((t) => t.status === "live").map((t) => [t.key, t.name]);
+    return live.length ? live : FALLBACK_TOWNS;
+  }
+  function paintChips() {
+    const wrap = $("chips");
+    wrap.replaceChildren();
+    for (const [key, name] of liveTowns()) {
+      const b = el("button", "chip", name);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(key === state.town));
+      b.addEventListener("click", () => {
+        if (key === state.town) return;
+        state.town = key; store.set("town", key);
+        paintChips(); loadForecast();
+      });
+      wrap.append(b);
+    }
+    const more = el("a", "chip more-chip", "All towns");
+    more.href = "#/towns";
+    wrap.append(more);
+    const sel = wrap.querySelector('[aria-pressed="true"]');
+    if (sel) wrap.scrollLeft = sel.offsetLeft - wrap.clientWidth / 2 + sel.offsetWidth / 2;
+  }
+  async function loadTownList() {
+    try { state.towns = (await api("/api/towns")).towns; } catch (e) { /* the fallback list is used */ }
+    paintChips();
   }
 
   // ---- forecast ------------------------------------------------------------------------------
@@ -55,19 +92,46 @@
     n.hidden = !msg;
   }
 
+  // Presentation only: the alert flag comes from the model's alert level. "mixed" is a softer picture
+  // for days below the alert level that still carry a real chance.
+  const MIXED_FROM = 0.2;
+  const sceneFor = (f) => (f.alert ? "rainy" : f.chance >= MIXED_FROM ? "mixed" : "dry");
+  const VERDICT = {
+    rainy: "Take an umbrella tomorrow",
+    mixed: "Mostly dry, but a shower is possible",
+    dry: "Likely dry tomorrow",
+  };
+
+  let countTimer = 0;
+  function countTo(node, target) {
+    cancelAnimationFrame(countTimer);
+    const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calm) { node.textContent = String(target); return; }
+    const t0 = performance.now(), dur = 550;
+    const tick = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      node.textContent = String(Math.round(target * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) countTimer = requestAnimationFrame(tick);
+    };
+    countTimer = requestAnimationFrame(tick);
+  }
+
   function render(f, stale) {
     state.forecast = f;
+    const kind = sceneFor(f);
+    $("scene").className = "scene " + kind;
     $("town-name").textContent = f.name;
     $("state").hidden = true;
-    $("hero").hidden = false;
     $("hero-date").textContent = "Tomorrow · " + niceDate(f.target_date);
-    $("chance").textContent = String(pct(f.chance));
+    countTo($("chance"), pct(f.chance));
+    $("verdict").textContent = VERDICT[kind];
     const badge = $("alert");
-    badge.textContent = f.alert ? "Rain alert: carry an umbrella" : "No rain alert";
+    badge.hidden = false;
+    badge.textContent = f.alert ? "Rain alert" : "No rain alert";
     badge.classList.toggle("calm", !f.alert);
-    $("meter-fill").style.width = pct(f.chance) + "%";
-    $("meter-mark").style.left = "calc(" + pct(f.alert_level) + "% - 1px)";
-    $("alert-level").textContent = "Alert level " + pct(f.alert_level) + "%";
+
+    $("alert-level").textContent = "We show a rain alert when the chance is " + pct(f.alert_level) +
+      "% or more. It is set low on purpose so we catch most rainy days, at the cost of some false alarms.";
     $("range").textContent = f.model_range
       ? "Model range " + pct(f.model_range[0]) + "% to " + pct(f.model_range[1]) + "% (how much the model's trees disagree)."
       : "";
@@ -75,14 +139,15 @@
 
     const list = $("why-list");
     list.replaceChildren();
-    const width = { Strong: 90, Medium: 60, Some: 30 };
+    const level = { Strong: 3, Medium: 2, Some: 1 };
     for (const w of f.why || []) {
       const li = el("li");
-      li.append(el("span", "", w.label), el("b", "", w.strength));
-      const track = el("div", "track"), fill = el("div", "fill");
-      fill.style.width = (width[w.strength] || 30) + "%";
-      track.append(fill);
-      li.append(track);
+      li.append(el("span", "", w.label));
+      const dots = el("span", "dots");
+      dots.setAttribute("role", "img");
+      dots.setAttribute("aria-label", w.strength);
+      for (let n = 1; n <= 3; n++) dots.append(el("i", n <= (level[w.strength] || 1) ? "on" : ""));
+      li.append(dots);
       list.append(li);
     }
     $("why").hidden = !(f.why && f.why.length);
@@ -98,8 +163,7 @@
     } else {
       $("track-text").textContent = "Live tracking starts once enough check-ins come in.";
     }
-    $("track").hidden = false;
-    $("rate-link").hidden = false;
+    $("more-btn").hidden = false;
     if (stale) showOffline("You are offline. Showing the forecast saved at " + stale + ". It may be out of date.");
     else showOffline("");
   }
@@ -109,20 +173,36 @@
     s.hidden = false;
     s.classList.add("error");
     s.textContent = message;
-    $("hero").hidden = true; $("why").hidden = true; $("track").hidden = true; $("rate-link").hidden = true;
+    $("scene").className = "scene error";
+    $("chance").textContent = "–";
+    $("verdict").textContent = "No forecast right now";
+    $("alert").hidden = true;
+    $("hero-date").textContent = "";
+    $("why").hidden = true; $("more-btn").hidden = true;
   }
 
-  async function loadForecast() {
+  function showLoading() {
+    $("scene").className = "scene loading";
+    $("chance").textContent = "–";
+    $("verdict").textContent = "Loading the forecast…";
+    $("alert").hidden = true;
+    $("hero-date").textContent = "";
+    $("why").hidden = true; $("more-btn").hidden = true;
+  }
+
+  async function loadForecast(soft) {
     const key = state.town;
     const s = $("state");
     s.classList.remove("error");
-    s.hidden = false;
-    s.textContent = "Loading the forecast…";
+    s.hidden = true;
+    if (soft !== true) showLoading();
     try {
       const f = await api("/api/forecast/" + encodeURIComponent(key));
+      if (key !== state.town) return;                 // the person switched town meanwhile
       store.set("forecast:" + key, JSON.stringify({ f, saved: new Date().toISOString() }));
       render(f, null);
     } catch (e) {
+      if (key !== state.town) return;
       const saved = store.get("forecast:" + key);
       if (e.status === undefined && saved) {            // network failure: show the last saved forecast
         try {
@@ -138,6 +218,44 @@
     }
   }
 
+  // ---- sheet and pull to refresh ---------------------------------------------------------------
+  function openSheet() {
+    const d = $("sheet");
+    if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
+  }
+  function closeSheet() {
+    const d = $("sheet");
+    if (typeof d.close === "function") d.close(); else d.removeAttribute("open");
+  }
+  function wireSheet() {
+    $("more-btn").addEventListener("click", openSheet);
+    $("sheet-close").addEventListener("click", closeSheet);
+    $("sheet").addEventListener("click", (ev) => { if (ev.target === $("sheet")) closeSheet(); });
+  }
+
+  function wirePull() {
+    const ind = $("ptr");
+    let y0 = null;
+    window.addEventListener("touchstart", (e) => {
+      y0 = window.scrollY <= 0 && !$("view-forecast").hidden && e.touches.length === 1 ? e.touches[0].clientY : null;
+    }, { passive: true });
+    window.addEventListener("touchmove", (e) => {
+      if (y0 === null) return;
+      const d = e.touches[0].clientY - y0;
+      if (d <= 0) return;
+      ind.hidden = false;
+      ind.style.transform = "translateY(" + (Math.min(d, 90) - 40 + 12) + "px)";
+      ind.classList.toggle("ready", d > 70);
+    }, { passive: true });
+    window.addEventListener("touchend", () => {
+      if (y0 === null) return;
+      const ready = ind.classList.contains("ready");
+      y0 = null;
+      ind.classList.remove("ready"); ind.hidden = true; ind.style.transform = "";
+      if (ready) loadForecast(true);
+    }, { passive: true });
+  }
+
   // ---- towns ---------------------------------------------------------------------------------
   async function openTowns() {
     const live = $("towns-live"), next = $("towns-next");
@@ -151,7 +269,7 @@
       if (t.status === "live") {
         const b = el("button", "row"); b.type = "button";
         b.append(el("b", "", t.name), el("span", "pill", "Live"));
-        b.addEventListener("click", () => { state.town = t.key; store.set("town", t.key); location.hash = "#/"; loadForecast(); });
+        b.addEventListener("click", () => { state.town = t.key; store.set("town", t.key); location.hash = "#/"; paintChips(); loadForecast(); });
         li.append(b); live.append(li);
       } else {
         const d = el("div", "row");
@@ -290,12 +408,15 @@
   function start() {
     const saved = store.get("town");
     if (saved && /^[a-z][a-z0-9_-]{1,30}$/.test(saved)) state.town = saved;
-    $("town-btn").addEventListener("click", () => { location.hash = "#/towns"; });
     window.addEventListener("hashchange", route);
-    window.addEventListener("online", loadForecast);
+    window.addEventListener("online", () => loadForecast(true));
     wireFeedback();
+    wireSheet();
+    wirePull();
+    paintChips();
     route();
     loadForecast();
+    loadTownList();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* optional */ });
   }
   start();
