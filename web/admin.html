@@ -2,29 +2,63 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B2B3A">
 <title>Team console · Rain tomorrow</title>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/admin.css">
 </head>
-<body>
+<body class="admin">
 <div id="app" class="wide">
-  <header class="top"><h1>Team console</h1><span class="beta">Monitoring and town rollout</span></header>
-  <section class="card" id="login">
+  <header class="adm-top">
+    <div>
+      <h1>Team console</h1>
+      <p class="adm-sub">Monitoring and town rollout</p>
+    </div>
+    <div id="tools" class="tools" hidden>
+      <button type="button" id="refresh" class="ghost" aria-label="Refresh now">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+      </button>
+      <button type="button" id="signout" class="ghost">Sign out</button>
+    </div>
+  </header>
+
+  <section class="card login" id="login">
+    <h2>Sign in</h2>
+    <p class="hint">Enter the admin token from the hosting dashboard. It stays in this browser tab only.</p>
     <label for="token">Admin token</label>
-    <div class="ask-row"><input id="token" type="password" autocomplete="off"><button id="go" class="primary" type="button">Open</button></div>
-    <p id="msg" class="hint" role="status"></p>
+    <div class="ask-row">
+      <input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="show" class="ghost" type="button" aria-pressed="false">Show</button>
+    </div>
+    <button id="go" class="primary" type="button">Open console</button>
+    <p id="msg" class="msg" role="status"></p>
   </section>
+
   <main id="console" hidden>
-    <section class="kpis" id="kpis"></section>
-    <section class="card"><h2>Towns</h2>
-      <div class="scroll"><table id="towns"><thead><tr><th>Town</th><th>Status</th><th>Reports</th><th>Rating</th><th>Days matched</th><th>Honesty gap</th><th>Gates</th></tr></thead><tbody></tbody></table></div>
+    <p id="updated" class="hint" role="status"></p>
+    <section class="kpis" id="kpis" aria-label="Totals"></section>
+
+    <section aria-labelledby="towns-h">
+      <h2 id="towns-h" class="sec">Towns</h2>
+      <div id="towns" class="town-grid"></div>
       <p class="hint">Honesty gap: how far the average stated chance is from how often it rained (under 5 points passes). Outcomes are the weather model's analysis of finished days, not station readings.</p>
     </section>
+
     <section class="card navy"><h2>Gates before a town goes live</h2>
       <ol><li>At least 3 years of weather history</li><li>Beats the best simple rule on a held-out year</li><li>Honesty gap under 5 points over at least 30 matched days</li><li>At least 100 outcome reports from users</li></ol></section>
-    <section class="card"><h2>Question inbox</h2><ul id="inbox" class="inbox"></ul></section>
+
+    <section class="card" aria-labelledby="inbox-h">
+      <div class="inbox-head">
+        <h2 id="inbox-h">Question inbox</h2>
+        <div class="seg" role="group" aria-label="Show questions">
+          <button type="button" id="q-new" aria-pressed="true">New</button>
+          <button type="button" id="q-done" aria-pressed="false">Answered</button>
+        </div>
+      </div>
+      <ul id="inbox" class="inbox"></ul>
+    </section>
   </main>
 </div>
 <script src="/admin.js" defer></script>
