@@ -8,7 +8,8 @@ reproducible with `kenya-rain data --build`.
 | `raw/open_meteo/<city>/` | One **unchanged** JSON per city-year from the Open-Meteo archive API, plus `manifest.jsonl` (request parameters, URL, SHA-256, download time) | `make collect` |
 | `interim/` | `hourly.parquet` (all cities, flattened, local time) and `quality_report.json` | `make build` |
 | `processed/` | `daily.parquet/.csv` (one row per city-day) and `features.parquet/.csv` (modelling table with `rain_tomorrow`) | `make build` |
-| `external/` | Stretch-goal cross-checks: CHIRPS, NASA POWER, Open-Meteo Historical Forecast, KMD station data (if granted) | notebook 07 |
+| `external/` | Stretch-goal cross-checks: CHIRPS, NASA POWER, Open-Meteo Historical Forecast, KMD station data (if granted). Git-ignored: never commit downloads or licensed station data | notebook 07 and the follow-up stretch tasks |
+| `app.sqlite3` | Local feedback and forecast log made by the web app when run with `make api` (production uses PostgreSQL). Git-ignored, can contain free-text questions | `make api` |
 
 Rules: never edit raw files by hand; record the download date; keep every licence/attribution
 requirement in `../ATTRIBUTION.md`. Column meanings are in `../docs/data_dictionary.md`.

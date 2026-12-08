@@ -1,5 +1,9 @@
 # Streamlit app
 
+This is the research demo. The production-style web app (FastAPI service, installable web front end, feedback
+and rating screens, nightly outcome check) lives in `../web/` and `../src/kenya_rain/api/`; see
+[`../docs/deployment.md`](../docs/deployment.md).
+
 ```bash
 make train          # creates models/rain_model.joblib
 make app            # streamlit run app/streamlit_app.py
