@@ -11,11 +11,13 @@
 
 | Link | What it is |
 |---|---|
-| 🌧️ [Streamlit App](https://kenya-rain-prediction-iccdfxmmtmwbybp3ijunpc.streamlit.app/) | Pick a city and see tomorrow's chance of rain |
+| 📱 [Rain tomorrow web app](https://kenya-rain.onrender.com) | The production-style mobile web app: five live towns, feedback and ratings, installable from the phone browser (the first load can take up to a minute while the free host wakes up) |
+| 🌧️ [Streamlit App](https://kenya-rain-prediction-iccdfxmmtmwbybp3ijunpc.streamlit.app/) | The research demo: pick a city and see tomorrow's chance of rain |
 | 📊 [Tableau Dashboard](https://public.tableau.com/views/Kenya-City_rain_prediction_dashboard/Willitraintomorrow) | Explore results by city, year and alert level |
 | 🎞️ [Slides](reports/slides/kenya_rain_prediction_slides.pdf) | The stakeholder presentation (PDF) |
 | 📑 [Stakeholder report](reports/Kenya-City_Rain_Prediction_Stakeholder_Report.pdf) | The full CRISP-DM report (PDF) |
 | 📄 [Model card](models/MODEL_CARD.md) | What the model does, how it was tested, and its limits |
+| 🚀 [Deployment guide](docs/deployment.md) | How the web app, API, database and nightly job are run and how a new town goes live |
 | 📚 [Methodology](docs/methodology.md) · [Limitations and ethics](docs/limitations_and_ethics.md) | How it was built, and where it should not be used |
 
 ## Executive Summary
@@ -23,7 +25,7 @@
 Rain affects farming, transport, construction and everyday plans, yet easy local forecasts are not
 available to everyone. This project builds a time-aware classifier that predicts whether it will
 rain **tomorrow** in Nairobi, Eldoret, Kisumu, Mombasa and Nakuru from the previous days of weather
-readings, and checks whether its probabilities can be trusted. On the 2024-2025 test years the random forest reaches a PR-AUC of 0.841, 0.15 above the "tomorrow = today" baseline (0.691) and 0.10 above monthly climatology (0.745), with an expected calibration error of 0.025, so its percentages track how often it really rains. At its 37% alert level it catches 88% of rainy days (1,633 of 1,853) and 71% of its rain alerts are real. Fed with the forecast-system data the app uses instead of the reanalysis it was trained on, PR-AUC falls to 0.778, so the app's percentages are approximate.
+readings, and checks whether its probabilities can be trusted. On the 2024-2025 test years the random forest reaches a PR-AUC of 0.841, 0.15 above the "tomorrow = today" baseline (0.691) and 0.10 above monthly climatology (0.745), with an expected calibration error of 0.025, so its percentages track how often it really rains. At its 37% alert level it catches 88% of rainy days (1,633 of 1,853) and 71% of its rain alerts are real. Fed with the forecast-system data the app uses instead of the reanalysis it was trained on, PR-AUC falls to 0.778, so the app's percentages are approximate. The model is served by a [web app](https://kenya-rain.onrender.com) with anonymous feedback and ratings, so its probabilities can be checked against real days as data grows.
 
 ## The Data
 
@@ -74,7 +76,7 @@ Forest / Gradient Boosting → Threshold & calibration analysis → Streamlit ap
 - **Baselines:** always dry, persistence ("tomorrow = today"), monthly climatology.
 - **Metrics:** F1, precision, recall, ROC-AUC, PR-AUC, Brier score, calibration; per city and season.
 - **Tools:** Python, requests, pandas, NumPy, PyArrow, scikit-learn, LightGBM, matplotlib/seaborn,
-  Streamlit, pytest, ruff, GitHub Actions.
+  Streamlit, FastAPI, SQLite/PostgreSQL, Docker, Render, pytest, ruff, GitHub Actions.
 
 Details: [`docs/methodology.md`](docs/methodology.md).
 
@@ -124,8 +126,9 @@ not a replacement for KMD. See [`docs/limitations_and_ethics.md`](docs/limitatio
 |---|---|
 | **MVP:** Nairobi, 5 years of data, baselines and a first classifier | Done, then widened to all five cities and ten years ([`docs/mvp/`](docs/mvp/02_mvp_summary.md)) |
 | **Stretch:** compare with archived forecasts (training versus app inputs) | Done: PR-AUC 0.841 → 0.778 (notebook 07) |
-| **Stretch:** CHIRPS and NASA POWER cross-checks, KMD station data | Not done; no outside data used in the final analysis |
-| **Stretch:** rainfall-amount regression | Not done; the project predicts rain or no rain |
+| **Stretch:** CHIRPS and NASA POWER cross-checks, KMD station data | Not done in the final analysis (no outside data used); planned as follow-up team tasks, each with its own notebook and write-up |
+| **Stretch:** rainfall-amount regression | Not done; the project predicts rain or no rain. Planned as a follow-up task |
+| **Beyond the brief:** production-style web app with feedback, ratings and a nightly outcome check | Done: [web app](https://kenya-rain.onrender.com), [`docs/deployment.md`](docs/deployment.md) |
 
 ## How To Run This Project
 
@@ -144,6 +147,9 @@ kenya-rain data    # get or repair the raw data from Open-Meteo (or --from a sna
 kenya-rain check   # pass/fail checks of the environment and the raw data
 kenya-rain pack    # zip data/raw as a snapshot; kenya-rain unpack <zip> loads one
 make app       # Streamlit app
+make api       # web app + API at http://localhost:8080 (first: pip install -r requirements-api.txt)
+make nightly   # warm forecasts, record outcomes for the monitoring checks
+make docker    # build the container image
 make test      # unit tests
 make lock      # record exact package versions after the final run (or: kenya-rain lock)
 ```
@@ -154,6 +160,39 @@ MVP first: `kenya-rain collect --cities nairobi --start-year 2016 --end-year 202
 `kenya-rain build --cities nairobi`. Plan: [`docs/project_plan.md`](docs/project_plan.md).
 
 **Contributing:** every card gets a pull request that a teammate reviews and approves before merging. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## The production app (web app and API)
+
+Alongside the Streamlit demo, the same random forest is served by a small web app that anyone can open on a
+phone: <https://kenya-rain.onrender.com>.
+
+- **What it does:** shows tomorrow's chance of rain for Nairobi, Eldoret, Kisumu, Mombasa and Nakuru as a weather
+  scene, with the rain alert at the 37% level, the three main reasons, and a "How reliable is it?" note.
+  It can be added to the home screen, and shows the last saved forecast, clearly marked, when offline.
+- **Feedback loop:** people can answer "did it rain yesterday?", rate the forecast (1 to 5 stars and a tag) and
+  ask questions. Nothing personal is collected: no accounts, no cookies, no location. A report is a town, a
+  date and a choice.
+- **Checking the percentages:** a nightly job stores each forecast, fetches what actually happened, and
+  compares the average stated chance with how often it rained (the "honesty gap").
+- **Adding towns:** a town goes live only after four checks (3+ years of history, beats the simple baseline,
+  honest percentages over at least 30 matched days, and at least 100 user reports). Candidate towns are listed
+  in `configs/towns.yaml` as testing or collecting.
+- **Team console:** `/admin.html` shows monitoring, the rollout gates and a question inbox. It needs an
+  `ADMIN_TOKEN` that is set in the hosting dashboard and never committed.
+- **Parts:** `src/kenya_rain/service/` (forecast, storage, monitoring, nightly job, rate limit),
+  `src/kenya_rain/api/` (FastAPI), `web/` (the app and console), a `Dockerfile`, and `render.yaml`
+  (web service, PostgreSQL and the nightly job).
+
+```bash
+pip install -r requirements-api.txt && pip install -e .
+make api                       # open http://localhost:8080 (data kept in data/app.sqlite3, not committed)
+ADMIN_TOKEN=change-me make api # also turns on /admin.html
+docker build --load -t kenya-rain . && docker run --rm -p 8080:8080 -e ADMIN_TOKEN=change-me kenya-rain
+```
+
+Hosting, settings, endpoints and the rollout steps are in [`docs/deployment.md`](docs/deployment.md). The live
+site runs on small test plans: the free web service sleeps when idle and the free database is temporary, so
+raise the plans before real use. Like the Streamlit app, it is a guide and not an official forecast.
 
 ## Project Structure
 
@@ -166,12 +205,15 @@ kenya-rain-prediction/
 ├── LICENSE                      MIT, code only                               [committed]
 ├── ATTRIBUTION.md              data licences and required credits           [committed]
 ├── CITATION.cff                 how to cite this project                     [committed]
-├── requirements.txt             loose runtime deps (the deployed app uses app/requirements.txt)
+├── requirements.txt             loose runtime deps (the Streamlit app uses app/requirements.txt)
+├── requirements-api.txt         pinned deps for the web API and container
 ├── requirements-dev.txt         + Jupyter, pytest, ruff, pre-commit
 ├── requirements-lock.txt        exact versions the results came from        [auto: run `kenya-rain lock`, then commit]
 ├── environment.yml              conda environment wrapping requirements.txt
 ├── pyproject.toml               package metadata, pytest and ruff settings
 ├── Makefile                     one-word commands: all, collect, build, train, ...
+├── Dockerfile  .dockerignore    container image for the web API and nightly job [committed]
+├── render.yaml  heroku.yml      hosting settings (Render Blueprint, Heroku container) [committed]
 ├── .gitignore  .env.example  .pre-commit-config.yaml
 ├── .github/workflows/ci.yml     lint + tests on every push
 ├── .github/pull_request_template.md   checklist shown on every pull request
@@ -180,7 +222,8 @@ kenya-rain-prediction/
 ├── configs/                     every parameter lives here                   [committed]
 │   ├── cities.yaml              the five cities and coordinates
 │   ├── data.yaml                API settings, period, variables, QC ranges, rain threshold
-│   └── model.yaml               split years, lags, model grids, selection metric
+│   ├── model.yaml               split years, lags, model grids, selection metric
+│   └── towns.yaml               live and candidate towns, rollout gates for the web app
 │
 ├── data/                        see data/README.md                           [not committed]
 │   ├── raw/open_meteo/<city>/   unchanged API JSON + manifest.jsonl
@@ -209,6 +252,8 @@ kenya-rain-prediction/
 │   ├── share.py                 `kenya-rain pack|unpack`: snapshot zips (also folders and links)
 │   ├── make_lock.py             writes requirements-lock.txt
 │   ├── cli.py                   `kenya-rain data|collect|build|train|report|all|check|pack|unpack|lock|demo`
+│   ├── service/                 web app logic: forecast, store, monitor, ratelimit, nightly job, towns
+│   ├── api/                     FastAPI app, request schemas, entry point
 │   ├── data/                    access.py (get + repair data)  collect.py  clean.py  validate.py
 │   ├── features/                build.py    lags, rolling, target, leakage rules
 │   ├── models/                  baselines.py  train.py  predict.py
@@ -216,10 +261,11 @@ kenya-rain-prediction/
 │   └── visualization/           plots.py
 │
 ├── app/                         Streamlit app, deploy notes, pinned requirements [committed]
+├── web/                         mobile web app (installable), team console, service worker [committed]
 ├── models/                      rain_model.joblib + metadata + MODEL_CARD.md [auto; model committed]
 ├── tests/                       unit tests, no network needed                [committed]
 ├── reports/                     figures/ tables/ (auto); slides/ and the stakeholder report [committed]
-└── docs/                        data dictionary, sources, methodology, ethics, plan, proposal/
+└── docs/                        data dictionary, sources, methodology, ethics, deployment guide, plan, proposal/
     └── images/                  figures embedded in this README                  [committed]
 ```
 
@@ -234,13 +280,29 @@ displays them).*
 | **ROC curve** | **Top factors** |
 | ![ROC curve](docs/images/roc_curve.png) | ![Feature importance](docs/images/feature_importance.png) |
 
-### The app
+### The apps
 
-<img src="docs/images/app_screenshot.png" alt="Streamlit app showing a 66% chance of rain in Nairobi against a 37% alert level" width="360">
+<table align="center">
+  <tr>
+    <td align="center" valign="top">
+      <img src="docs/images/app_screenshot.png" alt="Streamlit app showing a 66% chance of rain in Nairobi against a 37% alert level" height="460"><br>
+      <sub>Streamlit demo</sub>
+    </td>
+    <td align="center" valign="top">
+      <img src="docs/images/web_app_screenshot.png" alt="The web app showing a rain alert for Nairobi: 76% chance of rain with a storm cloud" height="460"><br>
+      <sub>Web app</sub>
+    </td>
+  </tr>
+</table>
 
-Choose a city to see tomorrow's chance of rain next to the 37% alert level, a "Rain alert" or "No rain alert",
-and what the model relies on most. It uses live forecast-system inputs, so read the percentage as a guide.
-Run it yourself with `make app`, or use the [hosted app](https://kenya-rain-prediction-iccdfxmmtmwbybp3ijunpc.streamlit.app/).
+**Streamlit demo.** Choose a city to see tomorrow's chance of rain next to the 37% alert level, a "Rain alert" or
+"No rain alert", and what the model relies on most. Run it yourself with `make app`, or use the
+[hosted app](https://kenya-rain-prediction-iccdfxmmtmwbybp3ijunpc.streamlit.app/).
+
+**Web app.** The [production-style web app](https://kenya-rain.onrender.com) shows the same forecast as a weather scene
+that changes with the result (a storm cloud and "Take an umbrella tomorrow" on alert days, sun and sky on dry days),
+with town chips, a bottom tab bar, an "About this forecast" sheet, and the feedback and rating screens.
+Both apps use live forecast-system inputs, so read the percentage as a guide.
 
 ## Author
 

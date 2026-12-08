@@ -118,11 +118,7 @@ candidates in `towns.yaml` are approximate and must be checked first.
 
 ## What has and has not been tested
 
-Run `pytest`. The service layer (forecast, storage, monitoring, nightly job), the request validation and
-the web files are tested without a network. The HTTP tests in `tests/test_api.py` need FastAPI and httpx
-(`pip install -r requirements-dev.txt`) and are skipped without them, so check that CI runs them. Still to
-do on first deploy: open the app on a real phone (layout, install to home screen, offline), run the
-nightly job against the live weather source, and try the Postgres path with a real `DATABASE_URL`.
+The container was built and run locally, and the service is deployed on Render with PostgreSQL. The forecast, towns, health and feedback endpoints were checked against the live site, and the app was opened on a real Android phone (layout, town switching, About sheet, feedback screens). Still to check as data accumulates: the nightly job's outcome matching and the honesty-gap figures, offline behaviour and Add to Home Screen on iPhone, and the Postgres plan, because the free database is temporary.
 
 ## Suggested CI step
 
