@@ -57,3 +57,11 @@ def test_script_writes_text_safely():
 def test_service_worker_never_touches_the_api():
     sw = (WEB / "sw.js").read_text(encoding="utf-8")
     assert '"/api/"' in sw and 'req.method !== "GET"' in sw
+
+
+def test_app_shell_has_tab_bar_town_chips_and_sheet():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    assert html.count('data-view="') == 3                      # Today, Towns, Feedback tabs
+    assert 'id="chips"' in html and '<dialog id="sheet"' in html
+    assert "Not an official forecast" in html and "CC BY 4.0" in html   # required wording stays
+    assert (WEB / "sw.js").read_text(encoding="utf-8").count("rain-shell-v") == 1

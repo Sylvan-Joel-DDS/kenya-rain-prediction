@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B2B3A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rain tomorrow">
 <meta name="description" content="Tomorrow's chance of rain in Kenyan towns. A guide, not an official forecast.">
 <title>Rain tomorrow · Kenya</title>
 <link rel="manifest" href="/manifest.webmanifest">
@@ -18,47 +22,61 @@
     <span class="beta">Kenya · Beta</span>
   </header>
   <p id="offline" class="notice" role="status" hidden></p>
+  <div id="ptr" class="ptr" aria-hidden="true" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v10M7 11l5 5 5-5"/></svg></div>
+  <nav id="chips" class="chips-row" aria-label="Choose a town"></nav>
 
   <main>
     <!-- 1. Forecast -->
     <section id="view-forecast" class="view" aria-labelledby="town-name">
-      <button id="town-btn" class="town" type="button" aria-label="Change town">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
-        <span class="town-text"><b id="town-name">Nairobi</b><small>Tap to change town</small></span>
-        <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
-
-      <p id="state" class="state" role="status" aria-live="polite">Loading the forecast…</p>
-
-      <article id="hero" class="hero" hidden>
-        <p id="hero-date" class="hero-date"></p>
-        <p class="hero-chance"><span id="chance">0</span><span class="pct">%</span><span class="hero-label">chance of rain</span></p>
-        <p id="alert" class="badge"></p>
-        <div class="meter" aria-hidden="true">
-          <div class="meter-fill" id="meter-fill"></div>
-          <div class="meter-mark" id="meter-mark"></div>
-        </div>
-        <div class="meter-scale"><span>0%</span><span id="alert-level" class="amber"></span><span>100%</span></div>
-        <p id="range" class="hero-note"></p>
-        <p id="caveat" class="hero-note"></p>
+      <article id="scene" class="scene loading">
+        <p id="alert" class="alert-pill" hidden></p>
+        <svg class="art" viewBox="0 0 320 140" aria-hidden="true" focusable="false">
+          <g class="sun">
+            <g class="rays">
+              <line x1="260" y1="46" x2="270" y2="46"/><line x1="251.2" y1="67.2" x2="258.3" y2="74.3"/>
+              <line x1="230" y1="76" x2="230" y2="86"/><line x1="208.8" y1="67.2" x2="201.7" y2="74.3"/>
+              <line x1="200" y1="46" x2="190" y2="46"/><line x1="208.8" y1="24.8" x2="201.7" y2="17.7"/>
+              <line x1="230" y1="16" x2="230" y2="6"/><line x1="251.2" y1="24.8" x2="258.3" y2="17.7"/>
+            </g>
+            <circle cx="230" cy="46" r="22"/>
+          </g>
+          <g class="cloud cloud-big">
+            <circle cx="120" cy="66" r="30"/><circle cx="160" cy="52" r="36"/><circle cx="200" cy="70" r="28"/>
+            <rect x="100" y="66" width="120" height="32" rx="16"/>
+          </g>
+          <g class="cloud cloud-small">
+            <circle cx="96" cy="84" r="16"/><circle cx="118" cy="76" r="20"/><circle cx="140" cy="86" r="14"/>
+            <rect x="82" y="84" width="72" height="16" rx="8"/>
+          </g>
+          <g class="drops">
+            <line x1="124" y1="106" x2="119" y2="120"/><line x1="140" y1="110" x2="135" y2="124"/>
+            <line x1="156" y1="106" x2="151" y2="120"/><line x1="172" y1="110" x2="167" y2="124"/>
+            <line x1="188" y1="106" x2="183" y2="120"/><line x1="204" y1="110" x2="199" y2="124"/>
+          </g>
+        </svg>
+        <h2 id="town-name" class="scene-town">Nairobi</h2>
+        <p id="hero-date" class="scene-date"></p>
+        <p class="scene-chance"><span id="chance">–</span><span class="pct">%</span></p>
+        <p class="scene-label">chance of rain</p>
+        <p id="verdict" class="verdict" role="status" aria-live="polite">Loading the forecast…</p>
       </article>
 
-      <section id="why" class="card" hidden>
-        <h2>Why this chance</h2>
-        <ul id="why-list" class="why"></ul>
+      <p id="state" class="state" role="status" aria-live="polite" hidden></p>
+
+      <section id="why" class="why-block" hidden>
+        <p class="eyebrow">Why this chance</p>
+        <ul id="why-list" class="chips-static"></ul>
       </section>
 
-      <section id="track" class="card soft" hidden>
-        <h2 id="track-title">How reliable is it?</h2>
-        <p id="track-text"></p>
-      </section>
-
-      <a id="rate-link" class="cta" href="#/feedback" hidden>Rate this forecast or tell us what happened</a>
+      <button type="button" id="more-btn" class="more" hidden>
+        <span>About this forecast</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
     </section>
 
     <!-- 2. Feedback, rating and questions -->
     <section id="view-feedback" class="view" aria-labelledby="fb-title" hidden>
-      <div class="bar"><a class="back" href="#/" aria-label="Back to the forecast"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><h2 id="fb-title">Help us get better</h2></div>
+      <div class="bar"><h2 id="fb-title">Help us get better</h2></div>
 
       <section class="card" id="checkin-card">
         <p class="eyebrow">Yesterday's check-in</p>
@@ -103,7 +121,7 @@
 
     <!-- 3. Choose a town -->
     <section id="view-towns" class="view" aria-labelledby="towns-title" hidden>
-      <div class="bar"><a class="back" href="#/" aria-label="Back to the forecast"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><h2 id="towns-title">Choose your town</h2></div>
+      <div class="bar"><h2 id="towns-title">Choose your town</h2></div>
       <p class="eyebrow">Live now</p>
       <ul id="towns-live" class="list"></ul>
       <p class="eyebrow">Coming next</p>
@@ -121,6 +139,32 @@
     <p>Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Contains modified Copernicus Climate Change Service information. No accounts, no location tracking.</p>
   </footer>
 </div>
+
+<nav class="tabbar" aria-label="Main">
+  <a href="#/" data-view="forecast" class="on" aria-current="page">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 9.5a4.25 4.25 0 0 1 .5 8.5z"/></svg>
+    <span>Today</span>
+  </a>
+  <a href="#/towns" data-view="towns">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+    <span>Towns</span>
+  </a>
+  <a href="#/feedback" data-view="feedback">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+    <span>Feedback</span>
+  </a>
+</nav>
+
+<dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <h2 id="sheet-title">About this forecast</h2>
+  <p id="alert-level"></p>
+  <p id="range"></p>
+  <h3 id="track-title" class="sheet-h">How reliable is it?</h3>
+  <p id="track-text"></p>
+  <p id="caveat" class="sheet-caveat"></p>
+  <button type="button" id="sheet-close" class="primary">Close</button>
+</dialog>
 <script src="/app.js" defer></script>
 </body>
 </html>
