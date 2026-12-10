@@ -16,6 +16,7 @@
 | 📊 [Tableau Dashboard](https://public.tableau.com/views/Kenya-City_rain_prediction_dashboard/Willitraintomorrow) | Explore results by city, year and alert level |
 | 🎞️ [Slides](reports/slides/kenya_rain_prediction_slides.pdf) | The stakeholder presentation (PDF) |
 | 📑 [Stakeholder report](reports/Kenya-City_Rain_Prediction_Stakeholder_Report.pdf) | The full CRISP-DM report (PDF) |
+| 🔬 [Stretch results](docs/stretch/crosscheck.md) | Cross-check of our rain labels against NASA POWER ([`crosscheck.md`](docs/stretch/crosscheck.md)) and a first rainfall-amount model ([`rainfall_amount.md`](docs/stretch/rainfall_amount.md)) |
 | 📄 [Model card](models/MODEL_CARD.md) | What the model does, how it was tested, and its limits |
 | 🚀 [Deployment guide](docs/deployment.md) | How the web app, API, database and nightly job are run and how a new town goes live |
 | 📚 [Methodology](docs/methodology.md) · [Limitations and ethics](docs/limitations_and_ethics.md) | How it was built, and where it should not be used |
@@ -25,7 +26,7 @@
 Rain affects farming, transport, construction and everyday plans, yet easy local forecasts are not
 available to everyone. This project builds a time-aware classifier that predicts whether it will
 rain **tomorrow** in Nairobi, Eldoret, Kisumu, Mombasa and Nakuru from the previous days of weather
-readings, and checks whether its probabilities can be trusted. On the 2024-2025 test years the random forest reaches a PR-AUC of 0.841, 0.15 above the "tomorrow = today" baseline (0.691) and 0.10 above monthly climatology (0.745), with an expected calibration error of 0.025, so its percentages track how often it really rains. At its 37% alert level it catches 88% of rainy days (1,633 of 1,853) and 71% of its rain alerts are real. Fed with the forecast-system data the app uses instead of the reanalysis it was trained on, PR-AUC falls to 0.778, so the app's percentages are approximate. The model is served by a [web app](https://kenya-rain.onrender.com) with anonymous feedback and ratings, so its probabilities can be checked against real days as data grows.
+readings, and checks whether its probabilities can be trusted. On the 2024-2025 test years the random forest reaches a PR-AUC of 0.841, 0.15 above the "tomorrow = today" baseline (0.691) and 0.10 above monthly climatology (0.745), with an expected calibration error of 0.025, so its percentages track how often it really rains. At its 37% alert level it catches 88% of rainy days (1,633 of 1,853) and 71% of its rain alerts are real. Fed with the forecast-system data the app uses instead of the reanalysis it was trained on, PR-AUC falls to 0.778, so the app's percentages are approximate. The model is served by a [web app](https://kenya-rain.onrender.com) with anonymous feedback and ratings, so its probabilities can be checked against real days as data grows. Two stretch checks followed: NASA POWER agrees with our rain/no-rain labels on 74.5% of days, so the labels are a good signal but not ground truth, and a first rainfall-amount model has a typical miss of 2.54 mm a day against 3.28 mm for the monthly-average rule (research result, not in the app).
 
 ## The Data
 
@@ -126,8 +127,10 @@ not a replacement for KMD. See [`docs/limitations_and_ethics.md`](docs/limitatio
 |---|---|
 | **MVP:** Nairobi, 5 years of data, baselines and a first classifier | Done, then widened to all five cities and ten years ([`docs/mvp/`](docs/mvp/02_mvp_summary.md)) |
 | **Stretch:** compare with archived forecasts (training versus app inputs) | Done: PR-AUC 0.841 → 0.778 (notebook 07) |
-| **Stretch:** CHIRPS and NASA POWER cross-checks, KMD station data | Not done in the final analysis (no outside data used); planned as follow-up team tasks, each with its own notebook and write-up |
-| **Stretch:** rainfall-amount regression | Not done; the project predicts rain or no rain. Planned as a follow-up task |
+| **Stretch:** NASA POWER cross-check of the rain labels | Done: they agree on 74.5% of days, daily totals correlate at 0.48, and POWER gives +1.3 mm more rain a day ([`docs/stretch/crosscheck.md`](docs/stretch/crosscheck.md), notebook 08) |
+| **Stretch:** CHIRPS satellite cross-check | Not done: the full dataset is about 13 GB, too large to download and analyse in the project time, so NASA POWER was used instead. A small sample (2016 and 2024) is the practical next step (see the same write-up) |
+| **Stretch:** KMD station data | Not done: no station data available yet; it would be the only true gauge check |
+| **Stretch:** rainfall-amount regression | Done as a research result: on 2024-2025 the best models miss by about 2.54 mm a day (monthly-average rule 3.28 mm), but catch only 10-29% of heavy days over 10 mm. Not in the app ([`docs/stretch/rainfall_amount.md`](docs/stretch/rainfall_amount.md), notebook 09) |
 | **Beyond the brief:** production-style web app with feedback, ratings and a nightly outcome check | Done: [web app](https://kenya-rain.onrender.com), [`docs/deployment.md`](docs/deployment.md) |
 
 ## How To Run This Project
@@ -238,7 +241,9 @@ kenya-rain-prediction/
 │   ├── 04_baselines_and_mvp.ipynb          Nairobi MVP vs baselines
 │   ├── 05_modeling.ipynb                   all-city models, tuning, importance
 │   ├── 06_evaluation_and_calibration.ipynb test-set metrics, calibration, per city/season
-│   └── 07_stretch_validation.ipynb         CHIRPS / NASA POWER / forecast-shift checks
+│   ├── 07_stretch_validation.ipynb         forecast-shift check (training vs app inputs)
+│   ├── 08_crosscheck.ipynb                 NASA POWER vs our rain labels (CHIRPS not run)
+│   └── 09_rainfall_amount.ipynb            how much rain: regression vs baselines
 │
 ├── src/kenya_rain/              reusable code imported by notebooks and app  [committed]
 │   ├── config.py                paths and YAML loading
@@ -266,6 +271,7 @@ kenya-rain-prediction/
 ├── tests/                       unit tests, no network needed                [committed]
 ├── reports/                     figures/ tables/ (auto); slides/ and the stakeholder report [committed]
 └── docs/                        data dictionary, sources, methodology, ethics, deployment guide, plan, proposal/
+    ├── stretch/                 write-ups for the stretch goals (cross-check, rainfall amount) [committed]
     └── images/                  figures embedded in this README                  [committed]
 ```
 
@@ -289,7 +295,7 @@ displays them).*
       <sub>Streamlit demo</sub>
     </td>
     <td align="center" valign="top">
-      <img src="docs/images/web_app_screenshot.png" alt="The web app showing a rain alert for Nairobi: 76% chance of rain with a storm cloud" height="460"><br>
+      <img src="docs/images/web_app_screenshot.png" alt="The web app on a phone showing tomorrow's chance of rain for a town as a weather scene" height="460"><br>
       <sub>Web app</sub>
     </td>
   </tr>
