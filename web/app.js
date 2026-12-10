@@ -116,7 +116,7 @@
     countTimer = requestAnimationFrame(tick);
   }
 
-  function render(f, stale) {
+  function render(f, stale, notice) {
     state.forecast = f;
     const kind = sceneFor(f);
     $("scene").className = "scene " + kind;
@@ -164,7 +164,8 @@
       $("track-text").textContent = "Live tracking starts once enough check-ins come in.";
     }
     $("more-btn").hidden = false;
-    if (stale) showOffline("You are offline. Showing the forecast saved at " + stale + ". It may be out of date.");
+    if (notice) showOffline(notice);
+    else if (stale) showOffline("You are offline. Showing the forecast saved at " + stale + ". It may be out of date.");
     else showOffline("");
   }
 
@@ -200,7 +201,12 @@
       const f = await api("/api/forecast/" + encodeURIComponent(key));
       if (key !== state.town) return;                 // the person switched town meanwhile
       store.set("forecast:" + key, JSON.stringify({ f, saved: new Date().toISOString() }));
-      render(f, null);
+      if (f.stale) {                                    // the server kept the last good forecast because the weather source is down
+        const at = new Intl.DateTimeFormat("en-KE", { hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(f.generated_at));
+        render(f, null, "The weather source is not answering right now. Showing the forecast from " + at + ".");
+      } else {
+        render(f, null);
+      }
     } catch (e) {
       if (key !== state.town) return;
       const saved = store.get("forecast:" + key);
