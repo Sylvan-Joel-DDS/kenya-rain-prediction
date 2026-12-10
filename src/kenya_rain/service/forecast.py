@@ -5,11 +5,12 @@ Nothing here knows about the web framework. ``fetch`` is injectable so tests nee
 
 from __future__ import annotations
 
+import logging
 import os
 import threading
 import time
 from collections.abc import Callable
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 import numpy as np
@@ -20,6 +21,11 @@ from kenya_rain.config import load_config
 from kenya_rain.live import fetch_recent_hourly, latest_feature_row
 from kenya_rain.models.predict import load_bundle, predict_rain_probability, top_factors
 from kenya_rain.service.towns import Town, load_towns
+
+log = logging.getLogger("kenya_rain.forecast")
+EAT = timezone(timedelta(hours=3))        # East Africa Time; Kenya has no daylight saving
+RETRY_PAUSE_SECONDS = 60                   # after a failed fetch, wait this long before asking the source again
+MAX_STALE_SECONDS = 12 * 3600              # a saved forecast older than this is not shown as a fallback
 
 # Plain-language names for the model inputs shown in the app.
 FRIENDLY = {
@@ -110,6 +116,7 @@ class ForecastService:
         self.ttl = float(os.environ.get("FORECAST_TTL_SECONDS", 3600)) if ttl_seconds is None else ttl_seconds
         self._clock = clock
         self._cache: dict[str, tuple[float, dict[str, Any]]] = {}
+        self._retry_after: dict[str, float] = {}
         self._lock = threading.Lock()
         self._on_forecast = on_forecast
         self.model_version = os.environ.get("MODEL_VERSION", "1.0")
@@ -146,19 +153,53 @@ class ForecastService:
             hit = self._cache.get(key)
             if hit and now - hit[0] < self.ttl:
                 return hit[1]
-        result = self._compute(town)
+            backing_off = self._retry_after.get(key, 0.0) > now
+        if backing_off:                                   # the weather source failed a moment ago: do not hammer it
+            stale = self._stale_copy(key, now)
+            if stale is not None:
+                return stale
+            raise UpstreamUnavailable("weather source failed recently; waiting before retrying")
+        try:
+            result = self._compute(town)
+        except UpstreamUnavailable as exc:
+            with self._lock:
+                self._retry_after[key] = now + RETRY_PAUSE_SECONDS
+            stale = self._stale_copy(key, now)
+            if stale is None:
+                raise
+            log.warning("serving the saved forecast for %s because the weather source failed: %s", key, exc)
+            return stale
         with self._lock:
             self._cache[key] = (now, result)
+            self._retry_after.pop(key, None)
         if self._on_forecast:
             self._on_forecast(result)
         return result
 
+    def _stale_copy(self, key: str, now: float) -> dict[str, Any] | None:
+        """The last good forecast, marked ``stale``, if it is recent and still about a coming day."""
+        with self._lock:
+            hit = self._cache.get(key)
+        if hit is None or now - hit[0] > MAX_STALE_SECONDS:
+            return None
+        today = datetime.fromtimestamp(now, EAT).date()
+        if date.fromisoformat(hit[1]["target_date"]) < today:
+            return None
+        return {**hit[1], "stale": True}
+
     def _compute(self, town: Town) -> dict[str, Any]:
-        try:
-            hourly = self._fetch(town.key, self.cfg)
-            row = latest_feature_row(hourly, self.cfg)
-        except (requests.RequestException, ValueError, KeyError) as exc:
-            raise UpstreamUnavailable(f"{type(exc).__name__}: {exc}") from exc
+        last: Exception | None = None
+        for attempt in range(3):
+            try:
+                hourly = self._fetch(town.key, self.cfg)
+                row = latest_feature_row(hourly, self.cfg)
+                break
+            except (requests.RequestException, ValueError, KeyError) as exc:
+                last = exc
+                if attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
+        else:
+            raise UpstreamUnavailable(f"{type(last).__name__}: {last}") from last
 
         chance = float(predict_rain_probability(self.bundle, row)[0])
         data_through = pd.Timestamp(row["date"].iloc[0]).date()

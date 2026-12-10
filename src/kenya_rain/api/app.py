@@ -8,6 +8,7 @@ memory only.
 from __future__ import annotations
 
 import hmac
+import logging
 import os
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -30,6 +31,8 @@ from kenya_rain.service.forecast import (
 from kenya_rain.service.ratelimit import RateLimiter
 from kenya_rain.service.store import Store
 from kenya_rain.service.towns import load_towns_config
+
+log = logging.getLogger("kenya_rain.api")
 
 CSP = (
     "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
@@ -111,7 +114,8 @@ def create_app(
             raise HTTPException(404, f"Unknown town: {town}") from None
         except TownNotLive as exc:
             raise HTTPException(409, f"{exc}. Pick one of the live towns.") from None
-        except UpstreamUnavailable:
+        except UpstreamUnavailable as exc:
+            log.warning("upstream unavailable for %s: %s", town, exc)
             raise HTTPException(503, "The weather source is not reachable right now. Please try again later.") from None
         matched = monitor.honesty(store.matched(town))
         gate_days = gates_cfg["honesty_min_days"]

@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timezone
 
 import pytest
+import requests
 
 from kenya_rain.config import load_config
 from kenya_rain.service import monitor, nightly
@@ -223,3 +224,66 @@ def test_nightly_survives_a_failing_town(cfg, store):
     svc = ForecastService(cfg=cfg, fetch=flaky)
     res = nightly.run(svc, store, today=date(2026, 11, 20), fetch=flaky)
     assert res["failed"] == ["kisumu"] and res["forecasts"] == 4
+
+
+# -- when the weather source fails -----------------------------------------------------------------
+class Flaky:
+    """Works until ``down`` is set, like a weather source that goes away."""
+
+    def __init__(self):
+        self.down = False
+        self.calls = 0
+
+    def __call__(self, city_key, cfg, past_days=8, session=None):
+        self.calls += 1
+        if self.down:
+            raise requests.ConnectionError("source down")
+        return fake_fetch(city_key, cfg)
+
+
+def _flaky_service(cfg, start):
+    clock = [datetime(*start, tzinfo=timezone.utc).timestamp()]
+    flaky = Flaky()
+    svc = ForecastService(cfg=cfg, fetch=flaky, ttl_seconds=3600, clock=lambda: clock[0])
+    return svc, flaky, clock
+
+
+def test_saved_forecast_is_served_when_the_source_fails(cfg, monkeypatch):
+    monkeypatch.setattr("kenya_rain.service.forecast.time.sleep", lambda s: None)
+    svc, flaky, clock = _flaky_service(cfg, (2026, 11, 20, 9))
+    first = svc.forecast("nairobi")
+    assert "stale" not in first
+    flaky.down = True
+    clock[0] += 2 * 3600                                  # past the cache time, so a fresh fetch is tried
+    again = svc.forecast("nairobi")
+    assert again["stale"] is True and again["chance"] == first["chance"]
+
+
+def test_failed_source_is_not_hammered(cfg, monkeypatch):
+    monkeypatch.setattr("kenya_rain.service.forecast.time.sleep", lambda s: None)
+    svc, flaky, clock = _flaky_service(cfg, (2026, 11, 20, 9))
+    svc.forecast("nairobi")
+    flaky.down = True
+    clock[0] += 2 * 3600
+    svc.forecast("nairobi")
+    calls = flaky.calls
+    svc.forecast("nairobi")                               # within the pause: no new request
+    assert flaky.calls == calls
+
+
+def test_no_saved_forecast_means_an_error(cfg, monkeypatch):
+    monkeypatch.setattr("kenya_rain.service.forecast.time.sleep", lambda s: None)
+    svc, flaky, _ = _flaky_service(cfg, (2026, 11, 20, 9))
+    flaky.down = True
+    with pytest.raises(UpstreamUnavailable):
+        svc.forecast("nairobi")
+
+
+def test_an_old_saved_forecast_is_not_shown(cfg, monkeypatch):
+    monkeypatch.setattr("kenya_rain.service.forecast.time.sleep", lambda s: None)
+    svc, flaky, clock = _flaky_service(cfg, (2026, 11, 20, 9))
+    svc.forecast("nairobi")
+    flaky.down = True
+    clock[0] += 13 * 3600                                 # older than the 12 hour limit
+    with pytest.raises(UpstreamUnavailable):
+        svc.forecast("nairobi")
