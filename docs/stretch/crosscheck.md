@@ -53,7 +53,7 @@ Per town × season:
 | Nakuru | short rains | 0.630 | 0.344 | 0.683 | +2.86 | 0.45 |
 
 Full table: `data/external/crosscheck/agreement_power.csv` (git-ignored, not committed).  
-Figure: `docs/stretch/stretch goals/figures_agreement_power.png`.
+Figure: `docs/images/figures_agreement_power.png`.
 
 I also shifted POWER by ±1 day — agreement barely changes (~0.71), so the gap isn't a calendar/clock issue.
 
@@ -76,9 +76,9 @@ The 1 mm threshold and exact rain-day frequency depend somewhat on the source. T
 
 ## Files
 
-- `notebooks/stretch/stretch goals/08_crosscheck.ipynb` — the analysis (NASA POWER done; CHIRPS pending).
-- `docs/stretch/stretch goals/crosscheck.md` — this write-up.
-- `docs/stretch/stretch goals/figures_agreement_power.png` — agreement/bias figure.
+- `notebooks/08_crosscheck.ipynb` — the analysis (NASA POWER done; CHIRPS pending).
+- `docs/stretch/crosscheck.md` — this write-up.
+- `docs/images/figures_agreement_power.png` — agreement/bias figure.
 - Raw downloads live in `data/external/crosscheck/` (git-ignored, never committed).
 
 Next: open a PR for review by someone other than me. Don't edit the README scope table (one person updates it after PRs merge).

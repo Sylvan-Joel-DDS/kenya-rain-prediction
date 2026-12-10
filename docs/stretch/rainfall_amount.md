@@ -1,7 +1,7 @@
 # Predicting Next-Day Rainfall Amount (`target_mm`)
 
 **Author:** githatunelius  
-**Notebook:** `notebooks/stretch/githatunelius/09_rainfall_amount.ipynb`  
+**Notebook:** `notebooks/09_rainfall_amount.ipynb`  
 **Branch:** `stretch-amount`
 
 ---
