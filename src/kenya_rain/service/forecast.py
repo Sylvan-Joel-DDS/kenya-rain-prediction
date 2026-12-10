@@ -108,17 +108,22 @@ class ForecastService:
         ttl_seconds: float | None = None,
         clock: Callable[[], float] = time.time,
         on_forecast: Callable[[dict[str, Any]], None] | None = None,
+        persist: Callable[[str, dict[str, Any]], None] | None = None,
     ) -> None:
         self.cfg = cfg or load_config()
         self.bundle = bundle or load_bundle()
         self.towns = towns if towns is not None else load_towns(self.cfg)
         self._fetch = fetch
-        self.ttl = float(os.environ.get("FORECAST_TTL_SECONDS", 3600)) if ttl_seconds is None else ttl_seconds
+        self.ttl = float(os.environ.get("FORECAST_TTL_SECONDS", 10800)) if ttl_seconds is None else ttl_seconds
         self._clock = clock
         self._cache: dict[str, tuple[float, dict[str, Any]]] = {}
         self._retry_after: dict[str, float] = {}
         self._lock = threading.Lock()
         self._on_forecast = on_forecast
+        self._persist = persist
+        # True once a background refresher keeps forecasts fresh: requests then answer from what is
+        # saved at once, instead of waiting on the weather source.
+        self.serve_saved_first = False
         self.model_version = os.environ.get("MODEL_VERSION", "1.0")
 
     # -- model facts -------------------------------------------------------------------------
@@ -154,6 +159,10 @@ class ForecastService:
             if hit and now - hit[0] < self.ttl:
                 return hit[1]
             backing_off = self._retry_after.get(key, 0.0) > now
+        if self.serve_saved_first:
+            saved = self._stale_copy(key, now)
+            if saved is not None:
+                return saved
         if backing_off:                                   # the weather source failed a moment ago: do not hammer it
             stale = self._stale_copy(key, now)
             if stale is not None:
@@ -169,12 +178,51 @@ class ForecastService:
                 raise
             log.warning("serving the saved forecast for %s because the weather source failed: %s", key, exc)
             return stale
+        self._remember(key, now, result)
+        return result
+
+    def _remember(self, key: str, now: float, result: dict[str, Any]) -> None:
         with self._lock:
             self._cache[key] = (now, result)
             self._retry_after.pop(key, None)
-        if self._on_forecast:
-            self._on_forecast(result)
+        for hook, args in ((self._on_forecast, (result,)), (self._persist, (key, result))):
+            if hook is None:
+                continue
+            try:
+                hook(*args)
+            except Exception as exc:  # storage trouble must never take the forecast down
+                log.warning("could not store the forecast for %s: %s", key, exc)
+
+    def refresh(self, key: str) -> dict[str, Any]:
+        """Ask the weather source now and keep the answer. Raises ``UpstreamUnavailable`` on failure."""
+        town = self.get_town(key)
+        if not town.is_live:
+            raise TownNotLive(town)
+        result = self._compute(town)
+        self._remember(key, self._clock(), result)
         return result
+
+    def cache_age(self, key: str) -> float | None:
+        """Seconds since the saved forecast for a town was made, or None if there is none."""
+        with self._lock:
+            hit = self._cache.get(key)
+        return None if hit is None else max(0.0, self._clock() - hit[0])
+
+    def load_saved(self, saved: dict[str, tuple[str, dict[str, Any]]]) -> int:
+        """Start from forecasts kept in the database. Returns how many were taken."""
+        taken = 0
+        for key, (saved_at, payload) in saved.items():
+            if key not in self.towns or not self.towns[key].is_live:
+                continue
+            try:
+                when = datetime.fromisoformat(saved_at).timestamp()
+                date.fromisoformat(payload["target_date"])
+            except (ValueError, KeyError, TypeError):
+                continue
+            with self._lock:
+                self._cache[key] = (when, {k: v for k, v in payload.items() if k != "stale"})
+            taken += 1
+        return taken
 
     def _stale_copy(self, key: str, now: float) -> dict[str, Any] | None:
         """The last good forecast, marked ``stale``, if it is recent and still about a coming day."""

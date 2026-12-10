@@ -7,6 +7,7 @@ anything else, including ``sqlite:///path``, uses SQLite.
 
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 import threading
@@ -37,6 +38,8 @@ def _ddl(pg: bool) -> list[str]:
         f"""CREATE TABLE IF NOT EXISTS questions (
             id {pk}, town TEXT, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new',
             answer TEXT, created_at TEXT NOT NULL, answered_at TEXT)""",
+        """CREATE TABLE IF NOT EXISTS forecast_cache (
+            town TEXT PRIMARY KEY, payload TEXT NOT NULL, saved_at TEXT NOT NULL)""",
         """CREATE TABLE IF NOT EXISTS observed (
             town TEXT NOT NULL, target_date TEXT NOT NULL, precip_mm REAL NOT NULL, rained INTEGER NOT NULL,
             PRIMARY KEY (town, target_date))""",
@@ -149,7 +152,25 @@ class Store:
             (town, target_date, float(precip_mm), int(precip_mm >= rain_threshold_mm)),
         )
 
+    def save_forecast_cache(self, town: str, payload: dict[str, Any]) -> None:
+        """Keep the latest good forecast for a town, so a restart does not lose it."""
+        self._run(
+            "INSERT INTO forecast_cache (town, payload, saved_at) VALUES (?, ?, ?) "
+            "ON CONFLICT (town) DO UPDATE SET payload = excluded.payload, saved_at = excluded.saved_at",
+            (town, json.dumps(payload), _now()),
+        )
+
     # -- reads ---------------------------------------------------------------------------------
+    def load_forecast_cache(self) -> dict[str, tuple[str, dict[str, Any]]]:
+        """Saved forecasts as ``{town: (saved_at ISO time, forecast)}``."""
+        out: dict[str, tuple[str, dict[str, Any]]] = {}
+        for r in self._all("SELECT town, payload, saved_at FROM forecast_cache"):
+            try:
+                out[r["town"]] = (r["saved_at"], json.loads(r["payload"]))
+            except (TypeError, ValueError):
+                continue  # a damaged row is skipped, never fatal
+        return out
+
     def questions(self, status: str | None = None, limit: int = 100) -> list[dict[str, Any]]:
         if status:
             return self._all(

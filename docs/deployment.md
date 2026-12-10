@@ -35,7 +35,9 @@ team console is at `/admin.html` (it asks for `ADMIN_TOKEN`).
 | `PORT` | 8080 | Set by Render, Heroku and Cloud Run |
 | `DATABASE_URL` | `sqlite:///data/app.sqlite3` | Use a `postgresql://...` URL in production. SQLite files vanish when a container is replaced |
 | `ADMIN_TOKEN` | empty | Turns on `/api/admin/*` and the console. Leave empty to switch them off |
-| `FORECAST_TTL_SECONDS` | 3600 | How long a town's forecast is reused before the weather source is asked again |
+| `FORECAST_TTL_SECONDS` | 10800 | How long a saved forecast counts as fresh (3 h). |
+| `REFRESH_ENABLED` | 1 | Set to 0 to stop the background refresh (one town every ~20 s, each town every 2 h). |
+| `REFRESH_INTERVAL_SECONDS` | 7200 | How often each live town is refreshed in the background. |
 | `MODEL_VERSION` | 1.0 | Shown in the app and stored with every forecast; change it when you ship a new model |
 
 ## Endpoints

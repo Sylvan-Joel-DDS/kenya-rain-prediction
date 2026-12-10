@@ -88,6 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     service = ForecastService(
         cfg=load_config(),
         on_forecast=lambda f: store.log_forecast(f["town"], f["target_date"], f["chance"], f["alert"], f["model_version"]),
+        persist=store.save_forecast_cache,
     )
     result = run(service, store, snapshot=args.snapshot)
     log.info("nightly done: %s", result)
