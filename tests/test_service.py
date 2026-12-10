@@ -287,3 +287,49 @@ def test_an_old_saved_forecast_is_not_shown(cfg, monkeypatch):
     clock[0] += 13 * 3600                                 # older than the 12 hour limit
     with pytest.raises(UpstreamUnavailable):
         svc.forecast("nairobi")
+
+
+# -- background refresh and saved forecasts -------------------------------------------------------
+def test_store_keeps_and_returns_saved_forecasts(store):
+    store.save_forecast_cache("nairobi", {"town": "nairobi", "target_date": "2026-11-21", "chance": 0.4})
+    store.save_forecast_cache("nairobi", {"town": "nairobi", "target_date": "2026-11-21", "chance": 0.5})
+    saved = store.load_forecast_cache()
+    assert list(saved) == ["nairobi"] and saved["nairobi"][1]["chance"] == 0.5
+
+
+def test_refresh_saves_and_a_restart_can_load_it(cfg, store):
+    svc = ForecastService(cfg=cfg, fetch=fake_fetch, persist=store.save_forecast_cache)
+    first = svc.refresh("nairobi")
+    fresh = ForecastService(cfg=cfg, fetch=fail_fetch)
+    assert fresh.load_saved(store.load_forecast_cache()) == 1
+    fresh.serve_saved_first = True
+    assert fresh.forecast("nairobi")["chance"] == first["chance"]  # no call to the weather source
+
+
+def fail_fetch(*a, **k):
+    raise requests.ConnectionError("down")
+
+
+def test_refresher_backs_off_after_failure_and_recovers(cfg):
+    from kenya_rain.service.refresh import Refresher
+
+    now = [1000.0]
+    calls = {"n": 0, "fail": True}
+
+    def fetch(city_key, cfg_, past_days=8, session=None):
+        calls["n"] += 1
+        if calls["fail"]:
+            raise requests.HTTPError("429 Too Many Requests")
+        return fake_fetch(city_key, cfg_)
+
+    svc = ForecastService(cfg=cfg, fetch=fetch, clock=lambda: now[0])
+    r = Refresher(svc, interval_seconds=7200, spacing_seconds=0, retry_min_seconds=300, clock=lambda: now[0], sleep=lambda s: None)
+    assert r.step() == []
+    first_round = calls["n"]
+    assert r.step() == [] and calls["n"] == first_round  # too soon: no new calls
+    calls["fail"] = False
+    now[0] += 301
+    assert len(r.step()) == len([t for t in svc.towns.values() if t.is_live])
+    before = calls["n"]
+    now[0] += 60
+    assert r.step() == [] and calls["n"] == before  # fresh: left alone until the interval
